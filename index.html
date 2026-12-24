@@ -11,8 +11,8 @@
   <title>PT Labuhanraya Putra Sejati — Operasional & Keuangan</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="stylesheet" href="assets/fonts.css" />
-  <link rel="stylesheet" href="base.css?v=20261225-3" />
-  <link rel="stylesheet" href="style.css?v=20261225-3" />
+  <link rel="stylesheet" href="base.css?v=20261225-4" />
+  <link rel="stylesheet" href="style.css?v=20261225-5" />
 </head>
 <body>
   <a class="skip-link" href="#mainContent">Lewati ke konten utama</a>
@@ -177,9 +177,9 @@
                   <p class="card-eyebrow">Performa Keuangan</p>
                   <h2>Arus Kas</h2>
                 </div>
-                <div class="seg-control" role="group" aria-label="Rentang grafik arus kas">
-                  <button type="button" class="seg-btn" data-chart-months="3">3 Bulan</button>
-                  <button type="button" class="seg-btn active" data-chart-months="6">6 Bulan</button>
+                <div class="seg-control" role="group" aria-label="Rentang grafik arus kas: 1 minggu atau 1 bulan">
+                  <button type="button" class="seg-btn" data-chart-range="week">1 Minggu</button>
+                  <button type="button" class="seg-btn active" data-chart-range="month">1 Bulan</button>
                 </div>
               </div>
               <div id="dashChart" class="chart-host"></div>
@@ -189,7 +189,7 @@
               <div class="card-head">
                 <div>
                   <p class="card-eyebrow">Operasional</p>
-                  <h2>Jadwal Terdekat</h2>
+                  <h2>Jadwal Keberangkatan</h2>
                 </div>
                 <button type="button" class="link-btn" data-goto="jadwal">
                   Lihat semua <svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
@@ -246,9 +246,12 @@
             <div class="page-head-text">
               <p class="eyebrow">Operasional Armada</p>
               <h1 id="jadwalTitle">Jadwal <em>Keberangkatan</em></h1>
-              <p class="page-sub">Atur jadwal perjalanan, kru, armada, dan keterisian kursi penumpang.</p>
+              <p class="page-sub">Catat jadwal keberangkatan: tanggal, nomor polisi, nama sopir, dan komisi.</p>
             </div>
             <div class="page-actions">
+              <button type="button" class="btn btn-secondary" id="exportScheduleCsvBtn">
+                <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg> Ekspor CSV
+              </button>
               <button type="button" class="btn btn-primary" data-action="new-schedule">
                 <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg> Tambah Jadwal
               </button>
@@ -257,13 +260,25 @@
 
           <div class="mini-stats" id="scheduleStats" aria-live="polite"></div>
 
+          <article class="card fleet-frequency-card" aria-labelledby="fleetFrequencyTitle">
+            <div class="card-head">
+              <div>
+                <p class="card-eyebrow" id="fleetFrequencyPeriod">Bulan Ini</p>
+                <h2 id="fleetFrequencyTitle">Frekuensi Keberangkatan per Nomor Polisi</h2>
+              </div>
+              <span class="soft-icon" aria-hidden="true">
+                <svg class="icon"><use href="#i-car"></use></svg>
+              </span>
+            </div>
+            <div id="fleetFrequencyList" class="fleet-frequency-list" aria-live="polite"></div>
+          </article>
+
           <article class="card table-card schedule-card">
             <div class="schedule-toolbar">
-              <div class="status-chips" id="scheduleStatusChips" role="group" aria-label="Filter status jadwal"></div>
               <div class="toolbar-filters">
                 <label class="search-box" for="scheduleSearch">
                   <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
-                  <input type="search" id="scheduleSearch" placeholder="Cari rute, armada, atau driver..." autocomplete="off" />
+                  <input type="search" id="scheduleSearch" placeholder="Cari nomor polisi atau nama sopir..." autocomplete="off" />
                 </label>
                 <div class="select-wrap select-wrap-icon">
                   <svg class="icon" aria-hidden="true"><use href="#i-filter"></use></svg>
@@ -282,12 +297,10 @@
               <table class="data-table schedule-table">
                 <thead>
                   <tr>
-                    <th scope="col">Keberangkatan</th>
-                    <th scope="col">Rute</th>
-                    <th scope="col">Armada &amp; Kru</th>
-                    <th scope="col">Kursi Terisi</th>
-                    <th scope="col" class="align-right">Potensi Pendapatan</th>
-                    <th scope="col">Status</th>
+                    <th scope="col">Tanggal Keberangkatan</th>
+                    <th scope="col">Nomor Polisi</th>
+                    <th scope="col">Nama Sopir</th>
+                    <th scope="col" class="align-right">Komisi</th>
                     <th scope="col" class="align-right">Aksi</th>
                   </tr>
                 </thead>
@@ -298,7 +311,7 @@
               <span id="scheduleCount" class="foot-count"></span>
               <span class="foot-note">
                 <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
-                Ubah status langsung dari kolom Status.
+                Komisi keberangkatan otomatis tercatat sebagai pemasukan di menu Keuangan.
               </span>
             </div>
           </article>
@@ -324,6 +337,29 @@
 
           <div class="kpi-grid kpi-grid-finance" id="financeKpis" aria-live="polite"></div>
 
+          <article class="card today-card" aria-labelledby="todayTitle">
+            <div class="card-head">
+              <div>
+                <p class="card-eyebrow" id="todayPeriod">Hari Ini</p>
+                <h2 id="todayTitle">Pemasukan &amp; Pengeluaran Hari Ini</h2>
+              </div>
+              <div class="today-actions">
+                <button type="button" class="btn btn-sm today-add income" data-action="new-transaction" data-tx-type="income" aria-label="Catat pemasukan hari ini">
+                  <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg> Pemasukan
+                </button>
+                <button type="button" class="btn btn-sm today-add expense" data-action="new-transaction" data-tx-type="expense" aria-label="Catat pengeluaran hari ini">
+                  <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg> Pengeluaran
+                </button>
+              </div>
+            </div>
+            <div class="today-summary" id="todaySummary" aria-live="polite"></div>
+            <div class="today-list-head">
+              <span class="today-list-title">Transaksi Hari Ini</span>
+              <span class="today-list-count" id="todayListCount"></span>
+            </div>
+            <div id="todayList" class="today-list"></div>
+          </article>
+
           <div class="grid grid-main">
             <article class="card chart-card">
               <div class="card-head">
@@ -331,9 +367,9 @@
                   <p class="card-eyebrow">Tren Keuangan</p>
                   <h2>Arus Kas</h2>
                 </div>
-                <div class="seg-control" role="group" aria-label="Rentang grafik arus kas">
-                  <button type="button" class="seg-btn" data-chart-months="3">3 Bulan</button>
-                  <button type="button" class="seg-btn active" data-chart-months="6">6 Bulan</button>
+                <div class="seg-control" role="group" aria-label="Rentang grafik arus kas: 1 minggu atau 1 bulan">
+                  <button type="button" class="seg-btn" data-chart-range="week">1 Minggu</button>
+                  <button type="button" class="seg-btn active" data-chart-range="month">1 Bulan</button>
                 </div>
               </div>
               <div id="financeChart" class="chart-host"></div>
@@ -343,7 +379,7 @@
               <div class="card-head">
                 <div>
                   <p class="card-eyebrow" id="financeCatPeriod">Bulan Ini</p>
-                  <h2>Komposisi Pengeluaran</h2>
+                  <h2>Rincian Pengeluaran</h2>
                 </div>
                 <span class="soft-icon soft-icon-coral" aria-hidden="true">
                   <svg class="icon"><use href="#i-receipt"></use></svg>
@@ -363,7 +399,7 @@
                 <button type="button" class="link-btn" id="txResetBtn">
                   <svg class="icon" aria-hidden="true"><use href="#i-reset"></use></svg> Reset filter
                 </button>
-                <button type="button" class="btn btn-danger-soft btn-sm" id="txClearAllBtn" data-action="clear-all-transactions" title="Hapus semua transaksi" aria-label="Hapus semua transaksi">
+                <button type="button" class="btn btn-danger-soft btn-sm" id="txClearAllBtn" data-action="clear-all-transactions" title="Hapus semua transaksi dan jadwal keberangkatan" aria-label="Hapus semua transaksi dan jadwal keberangkatan">
                   <svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg> Hapus Semua
                 </button>
               </div>
@@ -397,7 +433,6 @@
                     <th scope="col">Tanggal</th>
                     <th scope="col">Transaksi</th>
                     <th scope="col">Kategori</th>
-                    <th scope="col">Metode</th>
                     <th scope="col">Jenis</th>
                     <th scope="col" class="align-right">Nominal</th>
                     <th scope="col" class="align-right">Aksi</th>
@@ -463,21 +498,10 @@
             <input type="text" id="txFormDesc" maxlength="90" placeholder="Contoh: Tiket penumpang rute Labuhan Raya – Medan" autocomplete="off" required />
             <p class="field-error" id="txFormDescError" hidden></p>
           </div>
-          <div class="form-group">
-            <label for="txFormCategory">Kategori <span class="req">*</span></label>
+          <div class="form-group form-span-2">
+            <label for="txFormCategory">Kategori Pemasukan <span class="req">*</span></label>
             <div class="select-wrap">
-              <select id="txFormCategory" required></select>
-            </div>
-          </div>
-          <div class="form-group">
-            <label for="txFormMethod">Metode Pembayaran <span class="req">*</span></label>
-            <div class="select-wrap">
-              <select id="txFormMethod" required>
-                <option value="Transfer Bank">Transfer Bank</option>
-                <option value="Tunai">Tunai</option>
-                <option value="QRIS">QRIS</option>
-                <option value="E-Wallet">E-Wallet</option>
-              </select>
+              <select id="txFormCategory"></select>
             </div>
           </div>
         </div>
@@ -508,144 +532,38 @@
         <input type="hidden" id="schId" />
         <div class="form-grid">
           <div class="form-group">
-            <label for="schDate">Tanggal Berangkat <span class="req">*</span></label>
+            <label for="schDate">Tanggal Keberangkatan <span class="req">*</span></label>
             <input type="date" id="schDate" required />
             <p class="field-error" id="schDateError" hidden></p>
           </div>
           <div class="form-group">
-            <label for="schTime">Jam Berangkat <span class="req">*</span></label>
-            <input type="time" id="schTime" required />
-            <p class="field-error" id="schTimeError" hidden></p>
-          </div>
-          <div class="form-group">
-            <label for="schOrigin">Kota / Titik Jemput <span class="req">*</span></label>
-            <input type="text" id="schOrigin" list="originList" maxlength="40" placeholder="Contoh: Labuhan Raya" autocomplete="off" required />
-            <p class="field-error" id="schOriginError" hidden></p>
-          </div>
-          <div class="form-group">
-            <label for="schDestination">Tujuan <span class="req">*</span></label>
-            <input type="text" id="schDestination" list="destinationList" maxlength="40" placeholder="Contoh: Medan" autocomplete="off" required />
-            <p class="field-error" id="schDestinationError" hidden></p>
-          </div>
-          <div class="form-group">
-            <label for="schVehicle">Armada <span class="req">*</span></label>
-            <input type="text" id="schVehicle" list="fleetList" maxlength="50" placeholder="Pilih atau tulis nama armada" autocomplete="off" required />
-            <p class="field-error" id="schVehicleError" hidden></p>
-          </div>
-          <div class="form-group">
             <label for="schPlate">Nomor Polisi <span class="req">*</span></label>
-            <input type="text" id="schPlate" maxlength="14" placeholder="Contoh: B 7123 KJU" autocomplete="off" required />
+            <input type="text" id="schPlate" list="plateList" maxlength="14" placeholder="Contoh: B 7123 KJU" autocomplete="off" required />
             <p class="field-error" id="schPlateError" hidden></p>
           </div>
           <div class="form-group">
-            <label for="schDriver">Driver / Kru <span class="req">*</span></label>
-            <input type="text" id="schDriver" list="driverList" maxlength="50" placeholder="Nama driver" autocomplete="off" required />
+            <label for="schDriver">Nama Sopir <span class="req">*</span></label>
+            <input type="text" id="schDriver" list="driverList" maxlength="50" placeholder="Contoh: Sutrisno" autocomplete="off" required />
             <p class="field-error" id="schDriverError" hidden></p>
           </div>
           <div class="form-group">
-            <label for="schCapacity">Kapasitas Kursi <span class="req">*</span></label>
-            <input type="number" id="schCapacity" min="1" max="40" step="1" inputmode="numeric" required />
-            <p class="field-error" id="schCapacityError" hidden></p>
-          </div>
-          <div class="form-group">
-            <label for="schPassengers">Penumpang Terdaftar <span class="req">*</span></label>
-            <input type="number" id="schPassengers" min="0" max="40" step="1" inputmode="numeric" required />
-            <p class="field-error" id="schPassengersError" hidden></p>
-          </div>
-          <div class="form-group">
-            <label for="schPrice">Tarif per Penumpang <span class="req">*</span></label>
+            <label for="schCommission">Komisi Keberangkatan <span class="req">*</span></label>
             <div class="money-input">
               <span>Rp</span>
-              <input type="text" id="schPrice" inputmode="numeric" placeholder="0" autocomplete="off" required />
-            </div>
-            <p class="field-error" id="schPriceError" hidden></p>
-          </div>
-          <div class="form-group">
-            <label for="schStatus">Status <span class="req">*</span></label>
-            <div class="select-wrap">
-              <select id="schStatus" required>
-                <option value="menunggu">Menunggu</option>
-                <option value="berangkat">Berangkat</option>
-                <option value="selesai">Selesai</option>
-                <option value="batal">Dibatalkan</option>
-              </select>
-            </div>
-          </div>
-          <div class="form-group">
-            <label for="schCommission">Komisi <span class="optional">(opsional)</span></label>
-            <div class="money-input">
-              <span>Rp</span>
-              <input type="text" id="schCommission" inputmode="numeric" placeholder="0" autocomplete="off" />
+              <input type="text" id="schCommission" inputmode="numeric" placeholder="0" autocomplete="off" required />
             </div>
             <p class="field-error" id="schCommissionError" hidden></p>
-          </div>
-          <div class="form-group form-span-2">
-            <label for="schNotes">Catatan <span class="optional">(opsional)</span></label>
-            <input type="text" id="schNotes" maxlength="120" placeholder="Contoh: Titik jemput di depan kantor pos, rute via tol" autocomplete="off" />
           </div>
         </div>
         <p class="form-hint">
           <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
-          Potensi pendapatan dihitung otomatis dari penumpang terdaftar × tarif. Pendapatan aktual dicatat di menu Keuangan.
+          Jadwal yang disimpan langsung tampil di Dashboard dan menu Jadwal Keberangkatan. Komisi keberangkatan otomatis dicatat sebagai transaksi pemasukan di menu Keuangan.
         </p>
         <div class="form-error" id="scheduleFormError" role="alert" hidden></div>
         <div class="modal-foot">
           <button type="button" class="btn btn-secondary" data-close-modal>Batal</button>
           <button type="submit" class="btn btn-primary" id="scheduleSubmitBtn">
             <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Simpan Jadwal
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ============ MODAL TAMBAH KEBERANGKATAN (DASHBOARD) ============ -->
-  <div class="modal-backdrop" id="departureModal" hidden>
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="departureModalTitle">
-      <div class="modal-head">
-        <div>
-          <p class="card-eyebrow">Operasional</p>
-          <h3 id="departureModalTitle">Tambah Keberangkatan</h3>
-        </div>
-        <button type="button" class="icon-btn modal-close" data-close-modal aria-label="Tutup formulir keberangkatan">
-          <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
-        </button>
-      </div>
-      <form id="departureForm" novalidate>
-        <div class="form-grid">
-          <div class="form-group">
-            <label for="depDate">Tanggal <span class="req">*</span></label>
-            <input type="date" id="depDate" required />
-            <p class="field-error" id="depDateError" hidden></p>
-          </div>
-          <div class="form-group">
-            <label for="depDriver">Nama Sopir <span class="req">*</span></label>
-            <input type="text" id="depDriver" list="driverList" maxlength="50" placeholder="Contoh: Sutrisno" autocomplete="off" required />
-            <p class="field-error" id="depDriverError" hidden></p>
-          </div>
-          <div class="form-group">
-            <label for="depPlate">Nomor Polisi <span class="req">*</span></label>
-            <input type="text" id="depPlate" maxlength="14" placeholder="Contoh: B 7123 KJU" autocomplete="off" required />
-            <p class="field-error" id="depPlateError" hidden></p>
-          </div>
-          <div class="form-group">
-            <label for="depCommission">Komisi <span class="req">*</span></label>
-            <div class="money-input">
-              <span>Rp</span>
-              <input type="text" id="depCommission" inputmode="numeric" placeholder="0" autocomplete="off" required />
-            </div>
-            <p class="field-error" id="depCommissionError" hidden></p>
-          </div>
-        </div>
-        <p class="form-hint">
-          <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
-          Keberangkatan tersimpan di daftar Jadwal Keberangkatan. Rute, jam, armada, dan tarif dapat dilengkapi nanti lewat menu Jadwal.
-        </p>
-        <div class="form-error" id="departureFormError" role="alert" hidden></div>
-        <div class="modal-foot">
-          <button type="button" class="btn btn-secondary" data-close-modal>Batal</button>
-          <button type="submit" class="btn btn-primary" id="departureSubmitBtn">
-            <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Simpan Keberangkatan
           </button>
         </div>
       </form>
@@ -667,13 +585,11 @@
     </div>
   </div>
 
-  <datalist id="fleetList"></datalist>
-  <datalist id="originList"></datalist>
-  <datalist id="destinationList"></datalist>
+  <datalist id="plateList"></datalist>
   <datalist id="driverList"></datalist>
 
   <div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="false"></div>
 
-  <script src="script.js?v=20261225-3"></script>
+  <script src="script.js?v=20261225-10"></script>
 </body>
 </html>

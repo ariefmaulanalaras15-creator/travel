@@ -91,7 +91,7 @@
   left: 50%;
   bottom: calc(100% + 9px);
   z-index: 6;
-  display: flex;
+  display: none;
   flex-direction: column;
   gap: 1px;
   padding: 7px 10px;
@@ -109,6 +109,7 @@
   transition: opacity .16s, transform .16s;
 }
 .cf-tip b { font-size: 9px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(255, 255, 255, .58); }
+.cf-tip em { font-style: normal; font-size: 9px; font-weight: 600; color: rgba(255, 255, 255, .68); }
 .cf-tip::after {
   content: '';
   position: absolute;
@@ -122,7 +123,7 @@
 .cf-group:first-child .cf-tip::after { left: 20px; }
 .cf-group:last-child .cf-tip { left: auto; right: 0; transform: translate(0, 4px); }
 .cf-group:last-child .cf-tip::after { left: auto; right: 16px; margin-left: 0; }
-.cf-bar:hover .cf-tip, .cf-bar:focus-visible .cf-tip { opacity: 1; transform: translate(-50%, 0); }
+.cf-bar:hover .cf-tip, .cf-bar:focus-visible .cf-tip { display: flex; opacity: 1; transform: translate(-50%, 0); }
 .cf-group:first-child .cf-bar:hover .cf-tip,
 .cf-group:first-child .cf-bar:focus-visible .cf-tip,
 .cf-group:last-child .cf-bar:hover .cf-tip,
@@ -147,6 +148,24 @@
   background: var(--gold-500);
   transform: translateY(-2px);
 }
+/* Grafik harian 30 hari: batang lebih rapat dan label sumbu ditipiskan. */
+.cf-cols.dense { gap: 2px; }
+.cf-cols.dense .cf-bars { gap: 1px; padding: 0; }
+.cf-cols.dense .cf-bar { width: 44%; border-radius: 2px 2px 1px 1px; }
+.cf-cols.dense .cf-month { display: none; font-size: 9.5px; }
+.cf-cols.dense .cf-month.cf-tick { display: flex; }
+/* Label teks lebih lebar dari kolom harian; jepit label ujung agar tidak meluber. */
+.cf-cols.dense .cf-group:first-child .cf-month { justify-content: flex-start; }
+.cf-cols.dense .cf-group:last-child .cf-month { justify-content: flex-end; }
+/* Tooltip pada kolom harian di dekat tepi kiri/kanan dijinakkan ke dalam grafik. */
+.cf-cols.dense .cf-group:nth-child(-n+3) .cf-tip { left: 0; right: auto; transform: translate(0, 4px); }
+.cf-cols.dense .cf-group:nth-child(-n+3) .cf-tip::after { left: 6px; }
+.cf-cols.dense .cf-group:nth-last-child(-n+3) .cf-tip { left: auto; right: 0; transform: translate(0, 4px); }
+.cf-cols.dense .cf-group:nth-last-child(-n+3) .cf-tip::after { left: auto; right: 6px; margin-left: 0; }
+.cf-cols.dense .cf-group:nth-child(-n+3) .cf-bar:hover .cf-tip,
+.cf-cols.dense .cf-group:nth-child(-n+3) .cf-bar:focus-visible .cf-tip,
+.cf-cols.dense .cf-group:nth-last-child(-n+3) .cf-bar:hover .cf-tip,
+.cf-cols.dense .cf-group:nth-last-child(-n+3) .cf-bar:focus-visible .cf-tip { transform: translate(0, 0); }
 .chart-legend {
   display: flex;
   align-items: center;
@@ -240,7 +259,7 @@
   font-weight: 600;
   white-space: nowrap;
 }
-.method-text { font-size: 11.5px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+.tx-category-empty { font-size: 11.5px; font-weight: 600; color: var(--muted-2); }
 .tx-date { font-size: 11.5px; font-weight: 500; color: var(--muted); white-space: nowrap; }
 .type-badge {
   display: inline-flex;
@@ -441,6 +460,243 @@
 .mini-stat-info strong { display: block; font-size: 21px; font-weight: 800; line-height: 1.1; letter-spacing: -.03em; color: var(--ink); font-variant-numeric: tabular-nums; }
 .mini-stat-info span { display: block; margin-top: 3px; font-size: 11px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+.fleet-frequency-card { margin-bottom: 18px; padding-bottom: 20px; }
+.fleet-frequency-list { padding: 15px 22px 0; }
+.fleet-freq-overview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px 16px;
+  margin-bottom: 14px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.fleet-freq-summary { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.fleet-freq-summary .icon { width: 14px; height: 14px; flex-shrink: 0; color: var(--gold-600); }
+.fleet-freq-summary strong { font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+.fleet-freq-summary-total { margin-left: auto; }
+.fleet-freq-summary-total strong { color: var(--brand-700); }
+.fleet-freq-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px 12px;
+}
+.fleet-freq-item {
+  min-width: 0;
+  padding: 11px 13px 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  transition: border-color .18s, box-shadow .18s, transform .18s var(--ease);
+}
+.fleet-freq-item:hover { border-color: var(--line-strong); box-shadow: var(--shadow-sm); transform: translateY(-1px); }
+.fleet-freq-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.fleet-freq-plate { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
+.fleet-freq-icon {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: var(--brand-50);
+  color: var(--brand-600);
+}
+.fleet-freq-icon .icon { width: 14px; height: 14px; }
+.fleet-freq-plate strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: .01em;
+  color: var(--ink);
+}
+.fleet-freq-count {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  flex-shrink: 0;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--brand-50);
+  color: var(--brand-700);
+  line-height: 1;
+}
+.fleet-freq-count strong { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.fleet-freq-count small { font-size: 9.5px; font-weight: 700; letter-spacing: .02em; }
+.fleet-freq-track { height: 6px; margin: 9px 0 8px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
+.fleet-freq-track span {
+  display: block;
+  height: 100%;
+  min-width: 4px;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #E7B65F, #D69A3E);
+  transition: width .5s var(--ease);
+}
+.fleet-freq-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted-2);
+}
+.fleet-freq-foot strong { font-size: 11px; font-weight: 800; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fleet-freq-empty .empty-state { padding: 24px 16px 10px; }
+
+/* Kartu Pemasukan & Pengeluaran Hari Ini (halaman Keuangan) */
+.today-card { margin-bottom: 18px; padding-bottom: 16px; }
+.today-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; flex-shrink: 0; }
+.today-add.income { color: var(--brand-700); background: var(--brand-50); border-color: #CFE4DC; }
+.today-add.income:hover { background: #E3F3EC; border-color: #B7D9CE; }
+.today-add.expense { color: #B0463A; background: var(--coral-50); border-color: #F2D7D3; }
+.today-add.expense:hover { background: #FBE9E6; border-color: #E7BDB6; }
+.today-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 15px 22px 0;
+}
+.today-stat {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+.today-stat-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 12px;
+}
+.today-stat-icon .icon { width: 17px; height: 17px; stroke-width: 2.1; }
+.today-stat.income .today-stat-icon { background: var(--brand-50); color: var(--brand-600); }
+.today-stat.expense .today-stat-icon { background: var(--coral-50); color: var(--coral-600); }
+.today-stat.net .today-stat-icon { background: var(--gold-50); color: var(--gold-600); }
+.today-stat-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.today-stat-label {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.today-stat-value {
+  font-size: clamp(16px, 1.8vw, 21px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -.03em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.today-stat.income .today-stat-value { color: var(--brand-700); }
+.today-stat.expense .today-stat-value { color: #B0463A; }
+.today-stat.net .today-stat-value { color: var(--brand-700); }
+.today-stat.net.negative .today-stat-value { color: #B0463A; }
+.today-stat-meta {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.today-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px 22px 7px;
+}
+.today-list-title {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+}
+.today-list-count { font-size: 10.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.today-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 10px;
+  max-height: 252px;
+  padding: 0 22px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+.today-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 9px 9px 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface);
+  transition: border-color .18s, box-shadow .18s;
+}
+.today-item:hover { border-color: var(--line-strong); box-shadow: var(--shadow-sm); }
+.today-item .tx-icon { width: 32px; height: 32px; border-radius: 10px; }
+.today-item .tx-icon .icon { width: 14px; height: 14px; }
+.today-item-info { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; }
+.today-item-info strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.today-item-info span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted-2);
+}
+.today-item-amount {
+  flex-shrink: 0;
+  font-size: 12.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.today-item-amount.income { color: var(--brand-700); }
+.today-item-amount.expense { color: #B0463A; }
+.today-item .row-btn { width: 30px; height: 30px; flex-shrink: 0; }
+.today-item .row-btn .icon { width: 14px; height: 14px; }
+.today-empty {
+  grid-column: 1 / -1;
+  border: 1px dashed var(--line-strong);
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+.today-empty .empty-state { padding: 20px 16px 18px; }
+.today-empty .empty-icon { width: 42px; height: 42px; margin-bottom: 8px; }
+.today-empty .empty-state strong { font-size: 12.5px; }
+
 .schedule-card { padding-bottom: 0; }
 .schedule-toolbar {
   display: flex;
@@ -494,11 +750,11 @@
 .chip-dot.berangkat { background: #4D94C4; }
 .chip-dot.selesai { background: #3AA189; }
 .chip-dot.batal { background: #DE786D; }
-.toolbar-filters { display: flex; flex: 1 1 340px; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
-.toolbar-filters .search-box { max-width: 260px; }
+.toolbar-filters { display: flex; flex: 1 1 340px; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 8px; }
+.toolbar-filters .search-box { max-width: 320px; }
 .toolbar-filters .select-wrap select { min-width: 138px; }
 
-.schedule-table { min-width: 1010px; }
+.schedule-table { min-width: 760px; }
 .table-wrap .schedule-table th, .table-wrap .schedule-table td { padding-left: 10px; padding-right: 10px; }
 .table-wrap .schedule-table th:first-child, .table-wrap .schedule-table td:first-child { padding-left: 14px; }
 .table-wrap .schedule-table th:last-child, .table-wrap .schedule-table td:last-child { padding-right: 14px; }
@@ -939,6 +1195,12 @@
   .mini-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
   .mini-stat { padding: 13px 13px; gap: 10px; }
   .mini-stat-info strong { font-size: 19px; }
+  .fleet-frequency-list { padding: 14px 16px 0; }
+  .fleet-freq-overview { gap: 6px 12px; padding: 9px 10px; font-size: 10.5px; }
+  .fleet-freq-summary-total { margin-left: 0; flex-basis: 100%; }
+  .today-summary { padding: 14px 16px 0; }
+  .today-list-head { padding: 15px 16px 7px; }
+  .today-list { padding: 0 16px; }
   .schedule-toolbar { padding: 16px 16px 10px; }
   .status-chips {
     flex-wrap: nowrap;
@@ -976,6 +1238,15 @@
   .page-sub { font-size: 12.5px; }
   .avatar { width: 38px; height: 38px; border-radius: 12px; }
   .icon-btn { width: 40px; height: 40px; border-radius: 12px; }
+  .today-card .card-head { flex-direction: column; align-items: stretch; gap: 10px; }
+  .today-actions { width: 100%; justify-content: stretch; }
+  .today-add { flex: 1 1 0; }
+  .today-summary { grid-template-columns: 1fr; gap: 8px; padding-top: 12px; }
+  .today-stat { padding: 10px 12px; gap: 10px; }
+  .today-stat-icon { width: 34px; height: 34px; border-radius: 10px; }
+  .today-stat-icon .icon { width: 15px; height: 15px; }
+  .today-stat-value { font-size: 18px; }
+  .today-list { grid-template-columns: 1fr; max-height: 300px; }
   .toast-stack { right: 16px; bottom: 16px; left: 16px; align-items: stretch; max-width: none; }
 }
 
@@ -1014,9 +1285,27 @@
   .mini-stat-icon .icon { width: 17px; height: 17px; }
   .mini-stat-info strong { font-size: 18px; }
   .mini-stat-info span { font-size: 10px; }
+  .fleet-frequency-card { margin-bottom: 14px; padding-bottom: 16px; }
+  .fleet-freq-grid { grid-template-columns: 1fr; gap: 8px; }
+  .fleet-freq-item { padding: 10px 11px 9px; }
+  .fleet-freq-empty .empty-state { padding: 20px 10px 8px; }
+  .today-card { margin-bottom: 14px; padding-bottom: 14px; }
+  .today-summary { gap: 7px; }
+  .today-stat { padding: 9px 10px; gap: 9px; }
+  .today-stat-icon { width: 32px; height: 32px; }
+  .today-stat-value { font-size: 17px; }
+  .today-stat-label { font-size: 9px; }
+  .today-stat-meta { font-size: 10px; }
+  .today-list-head { padding-top: 13px; }
+  .today-item { padding: 8px 8px 8px 9px; gap: 8px; }
+  .today-item .tx-icon { width: 30px; height: 30px; border-radius: 9px; }
+  .today-item-info strong { font-size: 11.5px; }
+  .today-item-amount { font-size: 11.5px; }
   .seg-btn { padding: 0 9px; font-size: 10.5px; height: 27px; }
   .card-head { padding: 16px 15px 0; gap: 10px; }
   .cf-chart { --plot-h: 178px; --label-h: 28px; padding-left: 13px; padding-right: 13px; gap: 5px; }
+  .cf-cols.dense { gap: 2px; }
+  .cf-cols.dense .cf-month { font-size: 9px; }
   .cf-y { font-size: 9px; }
   .cf-summary { padding-left: 15px; padding-right: 15px; }
   .cf-stat { font-size: 10.5px; gap: 5px; }

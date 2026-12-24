@@ -13,26 +13,15 @@
     schedules: 'lps_schedules_v1'
   };
 
-  const INCOME_CATEGORIES = ['Tiket Penumpang', 'Sewa Armada', 'Paket Wisata', 'Pendapatan Lain'];
-  const EXPENSE_CATEGORIES = ['BBM', 'Tol & Parkir', 'Gaji Kru', 'Perawatan Armada', 'Asuransi & Pajak', 'Operasional Kantor', 'Lain-lain'];
-  const PAYMENT_METHODS = ['Transfer Bank', 'Tunai', 'QRIS', 'E-Wallet'];
+  const INCOME_CATEGORIES = ['Tiket Penumpang', 'Sewa Armada', 'Paket Wisata', 'Komisi Keberangkatan', 'Pendapatan Lain'];
+  const COMMISSION_CATEGORY = 'Komisi Keberangkatan';
 
-  const STATUS_META = {
-    menunggu: { label: 'Menunggu' },
-    berangkat: { label: 'Berangkat' },
-    selesai: { label: 'Selesai' },
-    batal: { label: 'Dibatalkan' }
-  };
+  const EXPENSE_BREAKDOWN_COLORS = ['#D69A3E', '#E2725B', '#3E7CB1', '#1A6B59', '#6FA9C9', '#9BA8A3'];
 
-  const CATEGORY_COLORS = {
-    'BBM': '#D69A3E',
-    'Tol & Parkir': '#E7B65F',
-    'Gaji Kru': '#1A6B59',
-    'Perawatan Armada': '#2C8C77',
-    'Asuransi & Pajak': '#6FA9C9',
-    'Operasional Kantor': '#C77A6F',
-    'Lain-lain': '#9BA8A3',
-    'Kategori lainnya': '#A8B3AE'
+  // Rentang grafik arus kas harian.
+  const CHART_RANGES = {
+    week: { days: 7 },
+    month: { days: 30 }
   };
 
   const FLEET_PRESETS = [
@@ -61,7 +50,7 @@
     view: 'dashboard',
     transactions: [],
     schedules: [],
-    chartMonths: 6,
+    chartRange: 'month',
     txFormType: 'income',
     editingTxId: null,
     editingScheduleId: null,
@@ -69,7 +58,7 @@
     lastFocused: null,
     filters: {
       tx: { search: '', type: 'all', category: 'all', month: '' },
-      schedule: { search: '', status: 'all', period: 'all' }
+      schedule: { search: '', period: 'all' }
     }
   };
 
@@ -162,6 +151,17 @@
     return Math.round((targetUtc - todayUtc) / 86400000);
   }
 
+  function shiftISODate(iso, days) {
+    const date = parseISODate(iso);
+    date.setDate(date.getDate() + days);
+    return toISODate(date);
+  }
+
+  function formatWeekdayDateShort(iso) {
+    const d = parseISODate(iso);
+    return `${DAY_NAMES[d.getDay()].slice(0, 3)}, ${d.getDate()} ${MONTH_SHORT[d.getMonth()]}`;
+  }
+
   function formatDateShort(iso) {
     if (!isValidISODate(iso)) return '-';
     const d = parseISODate(iso);
@@ -245,11 +245,11 @@
     let counter = 0;
     let createdAt = 1000;
 
-    const add = (date, type, description, category, method, amount) => {
+    const add = (date, type, description, category, amount) => {
       seeds.push({
         id: `trx-seed-${++counter}`,
         createdAt: ++createdAt,
-        date, type, description, category, method, amount
+        date, type, description, category, amount
       });
     };
 
@@ -262,68 +262,66 @@
     ];
 
     profiles.forEach((p) => {
-      add(dateOfMonth(p.offset, 3), 'income', 'Tiket penumpang reguler', 'Tiket Penumpang', 'Transfer Bank', p.sales);
-      add(dateOfMonth(p.offset, 4), 'expense', 'Pembelian BBM armada', 'BBM', 'Tunai', p.fuel);
-      add(dateOfMonth(p.offset, 8), 'expense', 'Gaji & honor kru', 'Gaji Kru', 'Transfer Bank', p.salary);
-      add(dateOfMonth(p.offset, 12), 'income', 'Sewa armada rombongan', 'Sewa Armada', 'Transfer Bank', p.charter);
-      add(dateOfMonth(p.offset, 17), 'expense', 'Perawatan berkala armada', 'Perawatan Armada', 'Transfer Bank', p.maintenance);
-      if (p.tour) add(dateOfMonth(p.offset, 19), 'income', 'Paket wisata keluarga', 'Paket Wisata', 'QRIS', p.tour);
-      add(dateOfMonth(p.offset, 22), 'expense', 'Tol, parkir & retribusi', 'Tol & Parkir', 'Tunai', p.toll);
-      add(dateOfMonth(p.offset, 25), 'expense', 'Operasional kantor', 'Operasional Kantor', 'QRIS', p.office);
-      add(dateOfMonth(p.offset, 27), 'income', 'Antar-jemput bandara', 'Paket Wisata', 'Tunai', 1250000 + Math.abs(p.offset) * 150000);
+      add(dateOfMonth(p.offset, 3), 'income', 'Tiket penumpang reguler', 'Tiket Penumpang', p.sales);
+      add(dateOfMonth(p.offset, 4), 'expense', 'Pembelian BBM armada', '', p.fuel);
+      add(dateOfMonth(p.offset, 8), 'expense', 'Gaji & honor kru', '', p.salary);
+      add(dateOfMonth(p.offset, 12), 'income', 'Sewa armada rombongan', 'Sewa Armada', p.charter);
+      add(dateOfMonth(p.offset, 17), 'expense', 'Perawatan berkala armada', '', p.maintenance);
+      if (p.tour) add(dateOfMonth(p.offset, 19), 'income', 'Paket wisata keluarga', 'Paket Wisata', p.tour);
+      add(dateOfMonth(p.offset, 22), 'expense', 'Tol, parkir & retribusi', '', p.toll);
+      add(dateOfMonth(p.offset, 25), 'expense', 'Operasional kantor', '', p.office);
+      add(dateOfMonth(p.offset, 27), 'income', 'Antar-jemput bandara', 'Paket Wisata', 1250000 + Math.abs(p.offset) * 150000);
     });
 
     const currentMonth = [
-      [0, 'income', 'Tiket penumpang rute Labuhan Raya – Medan', 'Tiket Penumpang', 'Transfer Bank', 6480000],
-      [1, 'expense', 'Pembelian BBM armada Hiace & Elf', 'BBM', 'Tunai', 2850000],
-      [2, 'income', 'Sewa armada rombongan – PT Sinar Jaya', 'Sewa Armada', 'Transfer Bank', 4500000],
-      [3, 'income', 'Tiket penumpang rute Rantau Prapat – Medan', 'Tiket Penumpang', 'QRIS', 4320000],
-      [5, 'expense', 'Gaji & honor kru', 'Gaji Kru', 'Transfer Bank', 7500000],
-      [6, 'expense', 'Tol, parkir & retribusi armada', 'Tol & Parkir', 'Tunai', 1150000],
-      [8, 'income', 'Paket wisata & antar-jemput bandara', 'Paket Wisata', 'QRIS', 1850000],
-      [10, 'expense', 'Servis berkala Toyota Hiace', 'Perawatan Armada', 'Transfer Bank', 2350000],
-      [12, 'expense', 'Pembelian perlengkapan kantor', 'Operasional Kantor', 'E-Wallet', 1275000],
-      [14, 'income', 'Tiket penumpang rute Medan – Kualanamu', 'Tiket Penumpang', 'Transfer Bank', 5760000],
-      [16, 'expense', 'Premi asuransi kendaraan', 'Asuransi & Pajak', 'Transfer Bank', 1800000],
-      [18, 'income', 'Sewa armada study tour sekolah', 'Sewa Armada', 'Tunai', 3200000],
-      [20, 'expense', 'BBM operasional harian', 'BBM', 'Tunai', 1950000]
+      [0, 'income', 'Tiket penumpang rute Labuhan Raya – Medan', 'Tiket Penumpang', 6480000],
+      [1, 'expense', 'Pembelian BBM armada Hiace & Elf', '', 2850000],
+      [2, 'income', 'Sewa armada rombongan – PT Sinar Jaya', 'Sewa Armada', 4500000],
+      [3, 'income', 'Tiket penumpang rute Rantau Prapat – Medan', 'Tiket Penumpang', 4320000],
+      [5, 'expense', 'Gaji & honor kru', '', 7500000],
+      [6, 'expense', 'Tol, parkir & retribusi armada', '', 1150000],
+      [8, 'income', 'Paket wisata & antar-jemput bandara', 'Paket Wisata', 1850000],
+      [10, 'expense', 'Servis berkala Toyota Hiace', '', 2350000],
+      [12, 'expense', 'Pembelian perlengkapan kantor', '', 1275000],
+      [14, 'income', 'Tiket penumpang rute Medan – Kualanamu', 'Tiket Penumpang', 5760000],
+      [16, 'expense', 'Premi asuransi kendaraan', '', 1800000],
+      [18, 'income', 'Sewa armada study tour sekolah', 'Sewa Armada', 3200000],
+      [20, 'expense', 'BBM operasional harian', '', 1950000]
     ];
 
-    currentMonth.forEach(([daysAgo, type, description, category, method, amount]) => {
-      add(dateThisMonthDaysAgo(daysAgo), type, description, category, method, amount);
+    currentMonth.forEach(([daysAgo, type, description, category, amount]) => {
+      add(dateThisMonthDaysAgo(daysAgo), type, description, category, amount);
     });
 
     return seeds;
   }
 
   function generateSeedSchedules() {
-    const now = new Date();
-    const minutesNow = now.getHours() * 60 + now.getMinutes();
-    const todayStatus = minutesNow < 8 * 60 + 30 ? 'menunggu' : 'berangkat';
     let counter = 0;
     let createdAt = 1000;
 
-    const add = (offset, time, origin, destination, vehicle, plate, driver, capacity, passengers, price, status, notes = '') => ({
+    const add = (offset, plate, driver, commission) => ({
       id: `sch-seed-${++counter}`,
       createdAt: ++createdAt,
       date: shiftDate(offset),
-      time, origin, destination, vehicle, plate, driver, capacity, passengers, price, status, notes,
-      commission: Math.round((price * capacity * 0.04) / 5000) * 5000
+      plate,
+      driver,
+      commission
     });
 
     return [
-      add(0, '08:30', 'Labuhan Raya', 'Medan', 'Toyota Hiace Premio', 'B 7123 KJU', 'Sutrisno', 14, 11, 180000, todayStatus, 'Titik jemput di depan kantor pusat'),
-      add(1, '07:30', 'Rantau Prapat', 'Medan', 'Toyota Hiace Premio', 'B 7123 KJU', 'Sutrisno', 14, 9, 185000, 'menunggu', 'Rute via tol Indrapura'),
-      add(2, '09:00', 'Medan', 'Kualanamu', 'Toyota Innova Zenix', 'B 1842 VFA', 'Ahmad Fauzi', 6, 4, 95000, 'menunggu', 'Antar-jemput bandara'),
-      add(3, '13:00', 'Labuhan Raya', 'Pekanbaru', 'Toyota Hiace Commuter', 'B 7418 KJT', 'Dedi Kurniawan', 15, 12, 275000, 'menunggu', 'Istirahat makan siang di Bangkinang'),
-      add(5, '06:00', 'Medan', 'Sibolga', 'Isuzu Elf Long', 'B 9560 TQA', 'Rizky Pratama', 18, 14, 210000, 'menunggu', ''),
-      add(7, '07:00', 'Labuhan Raya', 'Dumai', 'Toyota Hiace Commuter', 'B 7418 KJT', 'Bambang Wijaya', 15, 8, 260000, 'menunggu', ''),
-      add(-1, '07:00', 'Labuhan Raya', 'Medan', 'Toyota Hiace Premio', 'B 7123 KJU', 'Sutrisno', 14, 14, 180000, 'selesai', ''),
-      add(-2, '08:30', 'Rantau Prapat', 'Medan', 'Toyota Innova Zenix', 'B 1842 VFA', 'Ahmad Fauzi', 6, 6, 190000, 'selesai', ''),
-      add(-4, '10:00', 'Labuhan Raya', 'Dumai', 'Isuzu Elf Long', 'B 9560 TQA', 'Rizky Pratama', 18, 0, 215000, 'batal', 'Dibatalkan karena cuaca buruk'),
-      add(-6, '07:30', 'Medan', 'Kualanamu', 'Toyota Hiace Premio', 'B 7123 KJU', 'Sutrisno', 14, 12, 95000, 'selesai', ''),
-      add(-9, '13:00', 'Labuhan Raya', 'Pekanbaru', 'Toyota Hiace Commuter', 'B 7418 KJT', 'Dedi Kurniawan', 15, 13, 275000, 'selesai', ''),
-      add(-12, '06:00', 'Medan', 'Sibolga', 'Isuzu Elf Long', 'B 9560 TQA', 'Bambang Wijaya', 18, 16, 210000, 'selesai', '')
+      add(0, 'B 7123 KJU', 'Sutrisno', 150000),
+      add(1, 'B 7123 KJU', 'Sutrisno', 125000),
+      add(2, 'B 1842 VFA', 'Ahmad Fauzi', 100000),
+      add(3, 'B 7418 KJT', 'Dedi Kurniawan', 175000),
+      add(5, 'B 9560 TQA', 'Rizky Pratama', 150000),
+      add(7, 'B 7418 KJT', 'Bambang Wijaya', 135000),
+      add(-1, 'B 7123 KJU', 'Sutrisno', 150000),
+      add(-2, 'B 1842 VFA', 'Ahmad Fauzi', 95000),
+      add(-4, 'B 9560 TQA', 'Rizky Pratama', 140000),
+      add(-6, 'B 7123 KJU', 'Sutrisno', 120000),
+      add(-9, 'B 7418 KJT', 'Dedi Kurniawan', 175000),
+      add(-12, 'B 9560 TQA', 'Bambang Wijaya', 160000)
     ];
   }
 
@@ -353,38 +351,67 @@
 
   function normalizeTransaction(raw) {
     const type = raw && raw.type === 'income' ? 'income' : 'expense';
+    const rawCategory = String((raw && raw.category) || '');
     return {
       id: String((raw && raw.id) || uid('trx')),
       createdAt: Number(raw && raw.createdAt) || Date.now(),
       date: isValidISODate(raw && raw.date) ? raw.date : todayISO(),
       type,
       description: String((raw && raw.description) || 'Transaksi tanpa keterangan'),
-      category: String((raw && raw.category) || (type === 'income' ? 'Pendapatan Lain' : 'Lain-lain')),
-      method: PAYMENT_METHODS.includes(raw && raw.method) ? raw.method : 'Tunai',
-      amount: Math.max(0, Math.round(Number(raw && raw.amount) || 0))
+      // Kategori hanya dipakai untuk pemasukan; pengeluaran tidak berkategori.
+      category: type === 'income'
+        ? (INCOME_CATEGORIES.includes(rawCategory) ? rawCategory : 'Pendapatan Lain')
+        : '',
+      amount: Math.max(0, Math.round(Number(raw && raw.amount) || 0)),
+      scheduleId: raw && raw.scheduleId ? String(raw.scheduleId) : ''
     };
   }
 
   function normalizeSchedule(raw) {
-    const status = STATUS_META[raw && raw.status] ? raw.status : 'menunggu';
-    const capacity = Math.min(40, Math.max(1, Math.round(Number(raw && raw.capacity) || 14)));
     return {
       id: String((raw && raw.id) || uid('sch')),
       createdAt: Number(raw && raw.createdAt) || Date.now(),
       date: isValidISODate(raw && raw.date) ? raw.date : todayISO(),
-      time: /^([01]\d|2[0-3]):[0-5]\d$/.test(String(raw && raw.time)) ? raw.time : '08:00',
-      origin: String((raw && raw.origin) || '-'),
-      destination: String((raw && raw.destination) || '-'),
-      vehicle: String((raw && raw.vehicle) || '-'),
-      plate: String((raw && raw.plate) || '-'),
-      driver: String((raw && raw.driver) || '-'),
-      capacity,
-      passengers: Math.min(capacity, Math.max(0, Math.round(Number(raw && raw.passengers) || 0))),
-      price: Math.max(0, Math.round(Number(raw && raw.price) || 0)),
-      commission: Math.max(0, Math.round(Number(raw && raw.commission) || 0)),
-      status,
-      notes: String((raw && raw.notes) || '')
+      plate: String((raw && raw.plate) || '-').trim().toUpperCase(),
+      driver: String((raw && raw.driver) || '-').trim(),
+      commission: Math.max(0, Math.round(Number(raw && raw.commission) || 0))
     };
+  }
+
+  // Komisi keberangkatan selalu tercatat sebagai satu transaksi pemasukan yang
+  // terhubung ke jadwal lewat scheduleId.
+  function syncScheduleCommissionTransaction(schedule) {
+    const amount = Math.max(0, Math.round(Number(schedule && schedule.commission) || 0));
+    const linked = state.transactions.find((tx) => tx.scheduleId === schedule.id);
+
+    if (amount <= 0) {
+      if (linked) state.transactions = state.transactions.filter((tx) => tx !== linked);
+      return;
+    }
+
+    const description = `Komisi keberangkatan ${schedule.plate} – ${schedule.driver}`;
+    if (linked) {
+      linked.date = schedule.date;
+      linked.type = 'income';
+      linked.description = description;
+      linked.amount = amount;
+      return;
+    }
+
+    state.transactions.unshift({
+      id: `trx-comm-${schedule.id}`,
+      createdAt: Date.now(),
+      date: schedule.date,
+      type: 'income',
+      description,
+      category: COMMISSION_CATEGORY,
+      amount,
+      scheduleId: schedule.id
+    });
+  }
+
+  function syncAllScheduleCommissions() {
+    state.schedules.forEach(syncScheduleCommissionTransaction);
   }
 
   function loadData() {
@@ -392,6 +419,7 @@
     const storedSch = readStore(STORAGE_KEYS.schedules);
     state.transactions = storedTx ? storedTx.map(normalizeTransaction) : generateSeedTransactions();
     state.schedules = storedSch ? storedSch.map(normalizeSchedule) : generateSeedSchedules();
+    syncAllScheduleCommissions();
   }
 
   function saveTransactions() {
@@ -441,6 +469,44 @@
       });
     }
     return series;
+  }
+
+  // Seri harian untuk grafik arus kas: `days` hari terakhir termasuk hari ini.
+  function dailySeries(days = 7) {
+    const today = todayISO();
+    const start = shiftISODate(today, -(days - 1));
+    const byDate = new Map();
+    state.transactions.forEach((tx) => {
+      if (tx.date < start || tx.date > today) return;
+      const entry = byDate.get(tx.date) || { income: 0, expense: 0 };
+      if (tx.type === 'income') entry.income += tx.amount;
+      else entry.expense += tx.amount;
+      byDate.set(tx.date, entry);
+    });
+
+    const series = [];
+    for (let i = 0; i < days; i++) {
+      const date = shiftISODate(start, i);
+      const d = parseISODate(date);
+      const totals = byDate.get(date) || { income: 0, expense: 0 };
+      series.push({
+        key: date,
+        date,
+        // Label sumbu: tanggal singkat dd/MM.
+        label: `${d.getDate()}/${d.getMonth() + 1}`,
+        rangeLabel: formatDateLong(date),
+        shortRange: formatWeekdayDateShort(date),
+        isCurrent: date === today,
+        income: totals.income,
+        expense: totals.expense,
+        net: totals.income - totals.expense
+      });
+    }
+    return series;
+  }
+
+  function chartRangeConfig() {
+    return CHART_RANGES[state.chartRange] || CHART_RANGES.month;
   }
 
   function cumulativeBalanceSeries(series) {
@@ -498,8 +564,22 @@
   function getUpcomingSchedules() {
     const today = todayISO();
     return state.schedules
-      .filter((s) => s.date >= today && (s.status === 'menunggu' || s.status === 'berangkat'))
-      .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+      .filter((s) => s.date >= today)
+      .sort((a, b) => a.date.localeCompare(b.date) || (a.createdAt || 0) - (b.createdAt || 0));
+  }
+
+  function sortSchedulesForDisplay(list) {
+    const today = todayISO();
+    const isUpcoming = (schedule) => schedule.date >= today;
+    return [...list].sort((a, b) => {
+      const aUpcoming = isUpcoming(a) ? 0 : 1;
+      const bUpcoming = isUpcoming(b) ? 0 : 1;
+      if (aUpcoming !== bUpcoming) return aUpcoming - bUpcoming;
+      if (aUpcoming === 0) {
+        return a.date.localeCompare(b.date) || (b.createdAt || 0) - (a.createdAt || 0);
+      }
+      return b.date.localeCompare(a.date) || (b.createdAt || 0) - (a.createdAt || 0);
+    });
   }
 
   function emptyStateHtml(iconName, title, text, extraHtml = '') {
@@ -692,42 +772,43 @@
     return step * base;
   }
 
-  function chartBarHtml(value, kind, label, niceMax, fullMonth) {
+  function chartBarHtml(value, kind, label, niceMax, periodTitle, periodShort) {
     if (!value || value <= 0) {
       return `<div class="cf-bar ${kind} zero" style="height:0" aria-hidden="true"></div>`;
     }
     const pct = Math.max((value / niceMax) * 100, 1.5);
     return `
-      <div class="cf-bar ${kind}" style="height:${pct.toFixed(1)}%" title="${label} ${fullMonth}: ${formatRupiah(value)}">
-        <span class="cf-tip"><b>${label}</b>${formatRupiah(value)}</span>
+      <div class="cf-bar ${kind}" style="height:${pct.toFixed(1)}%" title="${escapeHtml(label)} ${escapeHtml(periodTitle)}: ${formatRupiah(value)}">
+        <span class="cf-tip"><b>${escapeHtml(label)}</b>${formatRupiah(value)}<em>${escapeHtml(periodShort)}</em></span>
       </div>`;
   }
 
   function cashflowChartHtml(series) {
-    const totalIn = series.reduce((sum, m) => sum + m.income, 0);
-    const totalOut = series.reduce((sum, m) => sum + m.expense, 0);
+    const totalIn = series.reduce((sum, item) => sum + item.income, 0);
+    const totalOut = series.reduce((sum, item) => sum + item.expense, 0);
     if (totalIn === 0 && totalOut === 0) {
       return `<div class="chart-empty">${emptyStateHtml('i-receipt', 'Belum ada data arus kas', 'Transaksi pemasukan dan pengeluaran yang Anda catat akan tampil sebagai grafik di sini.')}</div>`;
     }
 
     const net = totalIn - totalOut;
-    const peak = Math.max(...series.map((m) => Math.max(m.income, m.expense)), 1);
+    const peak = Math.max(...series.map((item) => Math.max(item.income, item.expense)), 1);
     const niceMax = niceCeil(peak);
-    const currentMonth = currentMonthKey();
+    const dense = series.length > 10;
+    const tickStep = 5;
 
-    const groups = series.map((m) => {
-      const fullMonth = formatMonthYear(m.key);
+    const groups = series.map((item, index) => {
+      const showTick = !dense || index === 0 || (series.length - 1 - index) % tickStep === 0;
       return `
-        <div class="cf-group${m.key === currentMonth ? ' current' : ''}">
+        <div class="cf-group${item.isCurrent ? ' current' : ''}">
           <div class="cf-bars">
-            ${chartBarHtml(m.income, 'in', 'Pemasukan', niceMax, fullMonth)}
-            ${chartBarHtml(m.expense, 'out', 'Pengeluaran', niceMax, fullMonth)}
+            ${chartBarHtml(item.income, 'in', 'Pemasukan', niceMax, item.rangeLabel, item.shortRange)}
+            ${chartBarHtml(item.expense, 'out', 'Pengeluaran', niceMax, item.rangeLabel, item.shortRange)}
           </div>
-          <span class="cf-month">${escapeHtml(m.label)}</span>
+          <span class="cf-month${showTick ? ' cf-tick' : ''}">${escapeHtml(item.label)}</span>
         </div>`;
     }).join('');
 
-    const ariaLabel = `Grafik arus kas ${series.length} bulan terakhir. Total pemasukan ${formatRupiah(totalIn)}, total pengeluaran ${formatRupiah(totalOut)}, selisih ${formatRupiah(net)}.`;
+    const ariaLabel = `Grafik arus kas ${series.length} hari terakhir. Total pemasukan ${formatRupiah(totalIn)}, total pengeluaran ${formatRupiah(totalOut)}, selisih ${formatRupiah(net)}.`;
 
     return `
       <div class="cf-summary">
@@ -743,7 +824,7 @@
         </div>
         <div class="cf-main">
           <div class="cf-grid" aria-hidden="true"><i></i><i></i><i></i></div>
-          <div class="cf-cols">${groups}</div>
+          <div class="cf-cols${dense ? ' dense' : ''}">${groups}</div>
         </div>
       </div>
       <div class="chart-legend" aria-hidden="true">
@@ -754,39 +835,42 @@
   }
 
   function syncChartToggles() {
-    $$('[data-chart-months]').forEach((btn) => {
-      btn.classList.toggle('active', Number(btn.dataset.chartMonths) === state.chartMonths);
+    $$('[data-chart-range]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.chartRange === state.chartRange);
     });
   }
 
   // ------------------------------------------------------------------------
   // Category breakdown
   // ------------------------------------------------------------------------
-  function categoryBreakdownHtml(expenses, contextLabel = '') {
+  function expenseBreakdownHtml(expenses, contextLabel = '') {
     if (!expenses.length) {
       return emptyStateHtml('i-receipt', 'Belum ada pengeluaran', `Belum ada transaksi pengeluaran untuk ${contextLabel || 'periode ini'}.`);
     }
     const totals = new Map();
-    expenses.forEach((tx) => totals.set(tx.category, (totals.get(tx.category) || 0) + tx.amount));
+    expenses.forEach((tx) => {
+      const label = String(tx.description || '').trim() || 'Pengeluaran lain';
+      totals.set(label, (totals.get(label) || 0) + tx.amount);
+    });
     const sorted = Array.from(totals.entries())
-      .map(([category, amount]) => ({ category, amount }))
+      .map(([label, amount]) => ({ label, amount }))
       .sort((a, b) => b.amount - a.amount);
     const total = sorted.reduce((sum, item) => sum + item.amount, 0) || 1;
     const rows = sorted.slice(0, 5);
     if (sorted.length > 5) {
       const rest = sorted.slice(5).reduce((sum, item) => sum + item.amount, 0);
-      rows.push({ category: 'Kategori lainnya', amount: rest });
+      rows.push({ label: 'Pengeluaran lainnya', amount: rest });
     }
 
-    return rows.map((item) => {
+    return rows.map((item, index) => {
       const pct = (item.amount / total) * 100;
-      const color = CATEGORY_COLORS[item.category] || '#9BA8A3';
+      const color = EXPENSE_BREAKDOWN_COLORS[index % EXPENSE_BREAKDOWN_COLORS.length];
       return `
         <div class="category-row">
           <div class="category-row-top">
             <span class="category-name">
               <span class="category-swatch" style="background:${color}"></span>
-              <span>${escapeHtml(item.category)}</span>
+              <span title="${escapeHtml(item.label)}">${escapeHtml(item.label)}</span>
             </span>
             <span class="category-amount">${formatRupiah(item.amount)}<small>${Math.round(pct)}%</small></span>
           </div>
@@ -803,49 +887,48 @@
     const date = parseISODate(schedule.date);
     const dateClass = diff === 0 ? ' today' : '';
     const commission = Math.max(0, Number(schedule.commission) || 0);
-    const hasRoute = Boolean(schedule.origin && schedule.origin !== '-' && schedule.destination && schedule.destination !== '-');
-    const hasVehicle = Boolean(schedule.vehicle && schedule.vehicle !== '-');
-    const routeLabel = hasRoute ? `${schedule.origin} ke ${schedule.destination}` : 'keberangkatan';
-    const routeHtml = hasRoute
-      ? `<span class="upcoming-route">
-            <span>${escapeHtml(schedule.origin)}</span>
-            ${icon('i-arrow-right')}
-            <span>${escapeHtml(schedule.destination)}</span>
-          </span>`
-      : `<span class="upcoming-route"><span>Keberangkatan</span></span>`;
     return `
-      <button type="button" class="upcoming-item" data-action="edit-schedule" data-id="${escapeHtml(schedule.id)}" aria-label="Edit jadwal ${escapeHtml(routeLabel)}, ${escapeHtml(formatDateShort(schedule.date))} pukul ${escapeHtml(formatTime(schedule.time))}">
+      <button type="button" class="upcoming-item" data-action="edit-schedule" data-id="${escapeHtml(schedule.id)}" aria-label="Edit jadwal keberangkatan ${escapeHtml(schedule.plate)}, sopir ${escapeHtml(schedule.driver)}, ${escapeHtml(formatDateShort(schedule.date))}">
         <span class="upcoming-date${dateClass}" aria-hidden="true">
           <strong>${date.getDate()}</strong>
           <span>${MONTH_SHORT[date.getMonth()]}</span>
         </span>
         <span class="upcoming-info">
-          ${routeHtml}
+          <span class="upcoming-route"><span>${escapeHtml(schedule.plate)}</span></span>
           <span class="upcoming-meta">
-            ${hasVehicle ? `<span>${icon('i-car')}${escapeHtml(schedule.vehicle)}</span><i class="dot-sep" aria-hidden="true"></i>` : ''}
             <span>${icon('i-user')}${escapeHtml(schedule.driver)}</span>
-            ${commission > 0 ? `<i class="dot-sep" aria-hidden="true"></i><span class="upcoming-commission">${icon('i-coins')}Komisi ${formatRupiah(commission)}</span>` : ''}
           </span>
         </span>
         <span class="upcoming-side">
-          <span class="upcoming-time">${escapeHtml(formatTime(schedule.time))}<small>WIB</small></span>
-          <span class="status-pill status-${schedule.status}">${STATUS_META[schedule.status].label}</span>
+          <span class="upcoming-commission-amount">${formatRupiah(commission)}</span>
+          <span class="upcoming-commission-label">Komisi</span>
         </span>
       </button>`;
   }
 
+  function getDashboardSchedules() {
+    return sortSchedulesForDisplay(state.schedules);
+  }
+
   function renderUpcoming() {
-    const upcoming = getUpcomingSchedules().slice(0, 4);
-    if (!upcoming.length) {
+    const schedules = getDashboardSchedules();
+    if (!schedules.length) {
       els.dashUpcoming.innerHTML = emptyStateHtml(
         'i-calendar',
-        'Belum ada jadwal mendatang',
-        'Tambahkan jadwal keberangkatan agar tim dan armada siap beroperasi.',
-        `<button type="button" class="btn btn-secondary btn-sm" data-action="new-schedule">${icon('i-plus')} Tambah Jadwal</button>`
+        'Belum ada jadwal keberangkatan',
+        'Tambahkan keberangkatan: tanggal, nomor polisi, nama sopir, dan komisi.',
+        `<button type="button" class="btn btn-secondary btn-sm" data-action="new-departure">${icon('i-plus')} Tambah Keberangkatan</button>`
       );
       return;
     }
-    els.dashUpcoming.innerHTML = upcoming.map(upcomingItemHtml).join('');
+    els.dashUpcoming.innerHTML = schedules.map(upcomingItemHtml).join('');
+  }
+
+  function txCategoryHtml(tx) {
+    if (tx.type === 'income' && tx.category) {
+      return `<span class="category-tag">${escapeHtml(tx.category)}</span>`;
+    }
+    return '<span class="tx-category-empty" aria-label="Tanpa kategori">—</span>';
   }
 
   function txRowCompactHtml(tx) {
@@ -857,11 +940,10 @@
             <span class="tx-icon ${isIncome ? 'income' : 'expense'}">${icon(isIncome ? 'i-arrow-down-left' : 'i-arrow-up-right')}</span>
             <div class="tx-info">
               <strong title="${escapeHtml(tx.description)}">${escapeHtml(tx.description)}</strong>
-              <small>${escapeHtml(tx.method)}</small>
             </div>
           </div>
         </td>
-        <td data-label="Kategori"><span class="category-tag">${escapeHtml(tx.category)}</span></td>
+        <td data-label="Kategori">${txCategoryHtml(tx)}</td>
         <td data-label="Tanggal"><span class="tx-date">${formatDateShort(tx.date)}</span></td>
         <td data-label="Nominal" class="align-right"><span class="amount ${isIncome ? 'income' : 'expense'}">${isIncome ? '+' : '−'}${formatRupiah(tx.amount)}</span></td>
       </tr>`;
@@ -891,22 +973,20 @@
       .map((kpi, index) => kpiCardHtml(kpi, index, 'dash'))
       .join('');
 
-    els.dashChart.innerHTML = cashflowChartHtml(monthlySeries(state.chartMonths));
+    els.dashChart.innerHTML = cashflowChartHtml(dailySeries(chartRangeConfig().days));
     renderUpcoming();
     renderRecentTransactions();
 
     els.dashCatPeriod.textContent = formatMonthYear(currentMonthKey());
     const expenses = txOfMonth(currentMonthKey()).filter((tx) => tx.type === 'expense');
-    els.dashCategories.innerHTML = categoryBreakdownHtml(expenses, 'bulan ini');
+    els.dashCategories.innerHTML = expenseBreakdownHtml(expenses, 'bulan ini');
   }
 
   // ------------------------------------------------------------------------
   // Finance view
   // ------------------------------------------------------------------------
   function categoriesForType(type) {
-    if (type === 'income') return [...INCOME_CATEGORIES];
-    if (type === 'expense') return [...EXPENSE_CATEGORIES];
-    return [...INCOME_CATEGORIES, ...EXPENSE_CATEGORIES];
+    return type === 'expense' ? [] : [...INCOME_CATEGORIES];
   }
 
   function populateTxFilters() {
@@ -916,6 +996,8 @@
       filter.month = currentMonthKey();
     }
 
+    // Kategori hanya untuk pemasukan, jadi filter kategori disembunyikan saat
+    // jenis transaksi yang dipilih adalah pengeluaran.
     const categoryOptions = categoriesForType(filter.type);
     if (filter.category !== 'all' && !categoryOptions.includes(filter.category)) {
       filter.category = 'all';
@@ -923,6 +1005,8 @@
     els.txCategory.innerHTML = `<option value="all">Semua Kategori</option>` +
       categoryOptions.map((category) => `<option value="${escapeHtml(category)}">${escapeHtml(category)}</option>`).join('');
     els.txCategory.value = filter.category;
+    const categoryFilterWrap = els.txCategory.closest('.select-wrap');
+    if (categoryFilterWrap) categoryFilterWrap.hidden = categoryOptions.length === 0;
 
     const monthKeys = new Set(state.transactions.map((tx) => monthKeyOf(tx.date)));
     monthKeys.add(currentMonthKey());
@@ -954,8 +1038,7 @@
     if (query) {
       list = list.filter((tx) =>
         tx.description.toLowerCase().includes(query) ||
-        tx.category.toLowerCase().includes(query) ||
-        tx.method.toLowerCase().includes(query)
+        (tx.category && tx.category.toLowerCase().includes(query))
       );
     }
     return sortTxDesc(list);
@@ -972,12 +1055,10 @@
             <span class="tx-icon ${isIncome ? 'income' : 'expense'}">${icon(isIncome ? 'i-arrow-down-left' : 'i-arrow-up-right')}</span>
             <div class="tx-info">
               <strong title="${safeDesc}">${safeDesc}</strong>
-              <small>${escapeHtml(tx.method)}</small>
             </div>
           </div>
         </td>
-        <td data-label="Kategori"><span class="category-tag">${escapeHtml(tx.category)}</span></td>
-        <td data-label="Metode"><span class="method-text">${escapeHtml(tx.method)}</span></td>
+        <td data-label="Kategori">${txCategoryHtml(tx)}</td>
         <td data-label="Jenis"><span class="type-badge ${isIncome ? 'income' : 'expense'}">${isIncome ? 'Pemasukan' : 'Pengeluaran'}</span></td>
         <td data-label="Nominal" class="align-right"><span class="amount ${isIncome ? 'income' : 'expense'}">${isIncome ? '+' : '−'}${formatRupiah(tx.amount)}</span></td>
         <td data-label="Aksi" class="align-right">
@@ -993,7 +1074,7 @@
     const list = getFilteredTransactions();
     const filter = state.filters.tx;
 
-    if (els.txClearAllBtn) els.txClearAllBtn.hidden = state.transactions.length === 0;
+    if (els.txClearAllBtn) els.txClearAllBtn.hidden = state.transactions.length === 0 && state.schedules.length === 0;
 
     if (!list.length) {
       const hasAny = state.transactions.length > 0;
@@ -1023,7 +1104,7 @@
           `<button type="button" class="btn btn-secondary btn-sm" data-action="reset-tx-filter">${icon('i-reset')} Reset Filter</button>`
         );
       }
-      els.txBody.innerHTML = `<tr class="empty-row"><td colspan="7" class="empty-cell">${empty}</td></tr>`;
+      els.txBody.innerHTML = `<tr class="empty-row"><td colspan="6" class="empty-cell">${empty}</td></tr>`;
     } else {
       els.txBody.innerHTML = list.map(txRowFinanceHtml).join('');
     }
@@ -1046,12 +1127,82 @@
     }
   }
 
+  function todayTxItemHtml(tx) {
+    const isIncome = tx.type === 'income';
+    const safeDesc = escapeHtml(tx.description);
+    const meta = isIncome ? (tx.category || 'Pemasukan') : 'Pengeluaran';
+    return `
+      <div class="today-item">
+        <span class="tx-icon ${isIncome ? 'income' : 'expense'}" aria-hidden="true">${icon(isIncome ? 'i-arrow-down-left' : 'i-arrow-up-right')}</span>
+        <div class="today-item-info">
+          <strong title="${safeDesc}">${safeDesc}</strong>
+          <span>${escapeHtml(meta)}</span>
+        </div>
+        <span class="today-item-amount ${isIncome ? 'income' : 'expense'}">${isIncome ? '+' : '−'}${formatRupiah(tx.amount)}</span>
+        <button type="button" class="row-btn" data-action="edit-transaction" data-id="${escapeHtml(tx.id)}" title="Edit transaksi" aria-label="Edit transaksi ${safeDesc}">${icon('i-edit')}</button>
+      </div>`;
+  }
+
+  // Kartu "Hari Ini" selalu memakai tanggal hari ini (tidak terpengaruh filter buku kas).
+  function renderTodayFinance() {
+    const today = todayISO();
+    const list = sortTxDesc(state.transactions.filter((tx) => tx.date === today));
+    const totals = totalsOf(list);
+    const incomeCount = list.filter((tx) => tx.type === 'income').length;
+    const expenseCount = list.length - incomeCount;
+    const net = totals.income - totals.expense;
+    const netText = net > 0
+      ? `+${formatRupiah(net)}`
+      : net < 0 ? `−${formatRupiah(Math.abs(net))}` : formatRupiah(0);
+    const netNote = !list.length
+      ? 'Belum ada transaksi'
+      : `${net > 0 ? 'Surplus' : net < 0 ? 'Defisit' : 'Seimbang'} · ${list.length} transaksi`;
+
+    els.todayPeriod.textContent = `Hari Ini · ${formatDateLong(today)}`;
+    els.todaySummary.innerHTML = `
+      <div class="today-stat income">
+        <span class="today-stat-icon" aria-hidden="true">${icon('i-arrow-down-left')}</span>
+        <div class="today-stat-info">
+          <span class="today-stat-label">Pemasukan</span>
+          <strong class="today-stat-value">${formatRupiah(totals.income)}</strong>
+          <span class="today-stat-meta">${incomeCount > 0 ? `${incomeCount} transaksi` : 'Belum ada pemasukan'}</span>
+        </div>
+      </div>
+      <div class="today-stat expense">
+        <span class="today-stat-icon" aria-hidden="true">${icon('i-arrow-up-right')}</span>
+        <div class="today-stat-info">
+          <span class="today-stat-label">Pengeluaran</span>
+          <strong class="today-stat-value">${formatRupiah(totals.expense)}</strong>
+          <span class="today-stat-meta">${expenseCount > 0 ? `${expenseCount} transaksi` : 'Belum ada pengeluaran'}</span>
+        </div>
+      </div>
+      <div class="today-stat net${net < 0 ? ' negative' : ''}">
+        <span class="today-stat-icon" aria-hidden="true">${icon('i-coins')}</span>
+        <div class="today-stat-info">
+          <span class="today-stat-label">Selisih Hari Ini</span>
+          <strong class="today-stat-value">${netText}</strong>
+          <span class="today-stat-meta">${netNote}</span>
+        </div>
+      </div>`;
+
+    els.todayListCount.textContent = list.length ? `${list.length} transaksi` : 'Belum ada transaksi';
+    if (!list.length) {
+      els.todayList.innerHTML = `<div class="today-empty">${emptyStateHtml(
+        'i-wallet',
+        'Belum ada transaksi hari ini',
+        'Catat pemasukan atau pengeluaran hari ini agar arus kas harian terpantau.'
+      )}</div>`;
+      return;
+    }
+    els.todayList.innerHTML = list.map(todayTxItemHtml).join('');
+  }
+
   function renderFinanceCategories() {
     const month = state.filters.tx.month;
     const list = month === 'all' ? state.transactions : txOfMonth(month);
     const contextLabel = month === 'all' ? 'semua periode' : formatMonthYear(month);
     els.financeCatPeriod.textContent = month === 'all' ? 'Semua Periode' : formatMonthYear(month);
-    els.financeCategories.innerHTML = categoryBreakdownHtml(list.filter((tx) => tx.type === 'expense'), contextLabel);
+    els.financeCategories.innerHTML = expenseBreakdownHtml(list.filter((tx) => tx.type === 'expense'), contextLabel);
   }
 
   function renderFinance() {
@@ -1062,8 +1213,9 @@
     els.financeKpis.innerHTML = buildKpiCards(selectedMonth, 'fin')
       .map((kpi, index) => kpiCardHtml(kpi, index, 'fin'))
       .join('');
-    els.financeChart.innerHTML = cashflowChartHtml(monthlySeries(state.chartMonths));
+    els.financeChart.innerHTML = cashflowChartHtml(dailySeries(chartRangeConfig().days));
 
+    renderTodayFinance();
     renderFinanceCategories();
     renderFinanceTable();
   }
@@ -1077,24 +1229,14 @@
   // ------------------------------------------------------------------------
   // Schedule helpers
   // ------------------------------------------------------------------------
-  function statusCounts() {
-    const counts = { all: state.schedules.length, menunggu: 0, berangkat: 0, selesai: 0, batal: 0 };
-    state.schedules.forEach((schedule) => { counts[schedule.status] += 1; });
-    return counts;
-  }
-
   function populateDatalists() {
     const unique = (items) => Array.from(new Set(items.map((item) => String(item || '').trim()).filter(Boolean)));
 
-    const fleets = unique([...FLEET_PRESETS.map((fleet) => fleet.name), ...state.schedules.map((s) => s.vehicle)]);
-    const origins = unique(['Labuhan Raya', 'Medan', 'Rantau Prapat', 'Pekanbaru', 'Kualanamu', 'Sibolga', 'Dumai', ...state.schedules.map((s) => s.origin)]);
-    const destinations = unique(['Medan', 'Labuhan Raya', 'Kualanamu', 'Pekanbaru', 'Sibolga', 'Dumai', 'Rantau Prapat', ...state.schedules.map((s) => s.destination)]);
+    const plates = unique([...FLEET_PRESETS.map((fleet) => fleet.plate), ...state.schedules.map((s) => s.plate)]);
     const drivers = unique([...state.schedules.map((s) => s.driver), 'Sutrisno', 'Ahmad Fauzi', 'Dedi Kurniawan', 'Rizky Pratama', 'Bambang Wijaya']);
 
     const renderOptions = (items) => items.map((item) => `<option value="${escapeHtml(item)}"></option>`).join('');
-    els.fleetList.innerHTML = renderOptions(fleets);
-    els.originList.innerHTML = renderOptions(origins);
-    els.destinationList.innerHTML = renderOptions(destinations);
+    els.plateList.innerHTML = renderOptions(plates);
     els.driverList.innerHTML = renderOptions(drivers);
     els.datalistsPopulated = true;
   }
@@ -1109,38 +1251,88 @@
   }
 
   function renderScheduleStats() {
-    const counts = statusCounts();
+    const today = todayISO();
+    const todayCount = state.schedules.filter((schedule) => schedule.date === today).length;
+    const upcomingCount = state.schedules.filter((schedule) => schedule.date > today).length;
+    const totalCommission = state.schedules.reduce((sum, schedule) => sum + Math.max(0, Number(schedule.commission) || 0), 0);
     const cards = [
-      { label: 'Total Jadwal', value: counts.all, iconName: 'i-route', tone: 'gray' },
-      { label: 'Menunggu Berangkat', value: counts.menunggu, iconName: 'i-clock', tone: '' },
-      { label: 'Dalam Perjalanan', value: counts.berangkat, iconName: 'i-car', tone: 'blue' },
-      { label: 'Selesai', value: counts.selesai, iconName: 'i-check', tone: 'teal' }
+      { label: 'Total Jadwal', value: state.schedules.length, iconName: 'i-route', tone: 'gray' },
+      { label: 'Berangkat Hari Ini', value: todayCount, iconName: 'i-clock', tone: '' },
+      { label: 'Akan Datang', value: upcomingCount, iconName: 'i-calendar', tone: 'blue' },
+      { label: 'Total Komisi', value: formatRupiah(totalCommission), iconName: 'i-coins', tone: 'teal' }
     ];
     els.scheduleStats.innerHTML = cards.map((card) => `
       <div class="mini-stat">
         <span class="mini-stat-icon ${card.tone}">${icon(card.iconName)}</span>
         <div class="mini-stat-info">
-          <strong>${card.value}</strong>
+          <strong>${escapeHtml(String(card.value))}</strong>
           <span>${escapeHtml(card.label)}</span>
         </div>
       </div>`).join('');
   }
 
-  function renderStatusChips() {
-    const counts = statusCounts();
-    const chips = [
-      { value: 'all', label: 'Semua' },
-      ...Object.entries(STATUS_META).map(([value, meta]) => ({ value, label: meta.label }))
-    ];
-    els.scheduleStatusChips.innerHTML = chips.map((chip) => {
-      const active = state.filters.schedule.status === chip.value;
-      const dot = chip.value === 'all' ? '' : `<i class="chip-dot ${chip.value}" aria-hidden="true"></i>`;
-      return `<button type="button" class="chip${active ? ' active' : ''}" data-status-filter="${chip.value}" aria-pressed="${active}">${dot}${escapeHtml(chip.label)}<span class="chip-count">${counts[chip.value]}</span></button>`;
-    }).join('');
+  function getMonthlyFleetFrequency(monthKey = currentMonthKey()) {
+    const groups = new Map();
+    state.schedules.forEach((schedule) => {
+      if (monthKeyOf(schedule.date) !== monthKey) return;
+      const plate = String(schedule.plate || '').trim().toUpperCase() || '-';
+      const entry = groups.get(plate) || { plate, count: 0, commission: 0 };
+      entry.count += 1;
+      entry.commission += Math.max(0, Math.round(Number(schedule.commission) || 0));
+      groups.set(plate, entry);
+    });
+    return Array.from(groups.values()).sort((a, b) =>
+      b.count - a.count ||
+      b.commission - a.commission ||
+      a.plate.localeCompare(b.plate, 'id')
+    );
   }
 
-  function scheduleTimestamp(schedule) {
-    return `${schedule.date} ${schedule.time}`;
+  function fleetFrequencyItemHtml(item, maxCount, periodLabel) {
+    const pct = maxCount > 0 ? Math.max((item.count / maxCount) * 100, 8) : 0;
+    const aria = `${item.plate}: ${item.count} kali berangkat pada ${periodLabel}, total komisi ${formatRupiah(item.commission)}`;
+    return `
+      <div class="fleet-freq-item" role="listitem" title="${escapeHtml(aria)}">
+        <div class="fleet-freq-top">
+          <span class="fleet-freq-plate">
+            <span class="fleet-freq-icon" aria-hidden="true">${icon('i-car')}</span>
+            <strong>${escapeHtml(item.plate)}</strong>
+          </span>
+          <span class="fleet-freq-count" aria-label="${item.count} kali berangkat"><strong>${item.count}</strong><small>kali</small></span>
+        </div>
+        <div class="fleet-freq-track" aria-hidden="true"><span style="width:${pct.toFixed(1)}%"></span></div>
+        <div class="fleet-freq-foot">
+          <span>Komisi</span>
+          <strong>${formatRupiah(item.commission)}</strong>
+        </div>
+      </div>`;
+  }
+
+  function renderFleetFrequency() {
+    const monthKey = currentMonthKey();
+    const periodLabel = formatMonthYear(monthKey);
+    if (els.fleetFrequencyPeriod) els.fleetFrequencyPeriod.textContent = `Bulan Ini · ${periodLabel}`;
+    const items = getMonthlyFleetFrequency(monthKey);
+    if (!items.length) {
+      els.fleetFrequencyList.innerHTML = `<div class="fleet-freq-empty">${emptyStateHtml(
+        'i-car',
+        'Belum ada keberangkatan bulan ini',
+        `Belum ada jadwal keberangkatan pada ${periodLabel}. Tambahkan jadwal untuk melihat frekuensi tiap nomor polisi.`
+      )}</div>`;
+      return;
+    }
+    const totalTrips = items.reduce((sum, item) => sum + item.count, 0);
+    const totalCommission = items.reduce((sum, item) => sum + item.commission, 0);
+    const maxCount = Math.max(...items.map((item) => item.count));
+    els.fleetFrequencyList.innerHTML = `
+      <div class="fleet-freq-overview">
+        <span class="fleet-freq-summary">${icon('i-car')}<span><strong>${items.length}</strong> nomor polisi</span></span>
+        <span class="fleet-freq-summary">${icon('i-route')}<span><strong>${totalTrips}</strong> keberangkatan</span></span>
+        <span class="fleet-freq-summary fleet-freq-summary-total">${icon('i-coins')}<span>Total komisi <strong>${formatRupiah(totalCommission)}</strong></span></span>
+      </div>
+      <div class="fleet-freq-grid" role="list" aria-label="Frekuensi keberangkatan per nomor polisi ${escapeHtml(periodLabel)}">
+        ${items.map((item) => fleetFrequencyItemHtml(item, maxCount, periodLabel)).join('')}
+      </div>`;
   }
 
   function getFilteredSchedules() {
@@ -1150,13 +1342,11 @@
     const thisMonth = currentMonthKey();
     let list = [...state.schedules];
 
-    if (filter.status !== 'all') list = list.filter((schedule) => schedule.status === filter.status);
-
     if (filter.period !== 'all') {
       list = list.filter((schedule) => {
         switch (filter.period) {
           case 'today': return schedule.date === today;
-          case 'upcoming': return schedule.date >= today && (schedule.status === 'menunggu' || schedule.status === 'berangkat');
+          case 'upcoming': return schedule.date >= today;
           case 'week': return schedule.date >= today && schedule.date <= limit;
           case 'month': return monthKeyOf(schedule.date) === thisMonth;
           case 'past': return schedule.date < today;
@@ -1167,24 +1357,12 @@
 
     const query = filter.search.trim().toLowerCase();
     if (query) {
-      list = list.filter((schedule) => {
-        const haystack = [schedule.origin, schedule.destination, schedule.vehicle, schedule.plate, schedule.driver, schedule.notes].join(' ').toLowerCase();
-        return haystack.includes(query);
-      });
+      list = list.filter((schedule) => `${schedule.plate} ${schedule.driver}`.toLowerCase().includes(query));
     }
 
-    // Jadwal aktif mendatang tampil paling atas (terdekat lebih dulu),
-    // disusul riwayat selesai/dibatalkan dari yang terbaru.
-    const isActiveUpcoming = (schedule) => schedule.date >= today && (schedule.status === 'menunggu' || schedule.status === 'berangkat');
-    return list.sort((a, b) => {
-      const aUpcoming = isActiveUpcoming(a) ? 0 : 1;
-      const bUpcoming = isActiveUpcoming(b) ? 0 : 1;
-      if (aUpcoming !== bUpcoming) return aUpcoming - bUpcoming;
-      if (aUpcoming === 0) {
-        return scheduleTimestamp(a).localeCompare(scheduleTimestamp(b)) || (a.createdAt || 0) - (b.createdAt || 0);
-      }
-      return scheduleTimestamp(b).localeCompare(scheduleTimestamp(a)) || (b.createdAt || 0) - (a.createdAt || 0);
-    });
+    // Jadwal mendatang tampil paling atas (terdekat lebih dulu),
+    // disusul riwayat dari yang terbaru.
+    return sortSchedulesForDisplay(list);
   }
 
   function whenBadgeHtml(iso) {
@@ -1195,79 +1373,34 @@
   }
 
   function scheduleRowHtml(schedule) {
-    const status = STATUS_META[schedule.status] ? schedule.status : 'menunggu';
-    const isCancelled = status === 'batal';
-    const capacity = Math.max(1, Number(schedule.capacity) || 1);
-    const passengers = Math.max(0, Number(schedule.passengers) || 0);
-    const seatPct = Math.min(100, Math.round((passengers / capacity) * 100));
-    const isFull = passengers >= capacity;
-    const price = Math.max(0, Number(schedule.price) || 0);
     const commission = Math.max(0, Number(schedule.commission) || 0);
-    const potential = passengers * price;
-    const hasRoute = Boolean(schedule.origin && schedule.origin !== '-' && schedule.destination && schedule.destination !== '-');
-    const hasVehicle = Boolean(schedule.vehicle && schedule.vehicle !== '-');
-    const routeLabel = hasRoute ? `${escapeHtml(schedule.origin)} ke ${escapeHtml(schedule.destination)}` : 'tanpa rute';
-    const commissionNote = commission > 0 ? `<span class="commission-note">Komisi ${formatRupiah(commission)}</span>` : '';
-
-    const statusOptions = Object.entries(STATUS_META).map(([value, meta]) =>
-      `<option value="${value}"${value === status ? ' selected' : ''}>${meta.label}</option>`
-    ).join('');
-
-    let potentialHtml;
-    if (isCancelled) {
-      potentialHtml = `<div class="potential-cell muted"><strong>—</strong><span>Dibatalkan</span>${commissionNote}</div>`;
-    } else if (price > 0) {
-      potentialHtml = `<div class="potential-cell"><strong>${formatRupiah(potential)}</strong><span>${passengers} × ${formatRupiah(price)}</span>${commissionNote}</div>`;
-    } else {
-      potentialHtml = `<div class="potential-cell"><strong class="muted-value">—</strong><span>Tarif belum diisi</span>${commissionNote}</div>`;
-    }
-
-    const routeHtml = hasRoute
-      ? `<div class="route-main">
-            <span title="${escapeHtml(schedule.origin)}">${escapeHtml(schedule.origin)}</span>
-            ${icon('i-arrow-right')}
-            <span title="${escapeHtml(schedule.destination)}">${escapeHtml(schedule.destination)}</span>
-          </div>`
-      : `<div class="route-main route-empty"><span>Rute belum diisi</span></div>`;
-    const fleetTitle = hasVehicle ? schedule.vehicle : schedule.plate;
-    const fleetSub = hasVehicle ? `${schedule.plate} · ${schedule.driver}` : schedule.driver;
+    const plate = schedule.plate || '-';
+    const driver = schedule.driver || '-';
 
     return `
       <tr>
-        <td data-label="Keberangkatan">
+        <td data-label="Tanggal Keberangkatan">
           <div class="schedule-when">
             <strong>${formatDateShort(schedule.date)}${whenBadgeHtml(schedule.date)}</strong>
-            <span>${icon('i-clock')}${escapeHtml(formatTime(schedule.time))} WIB</span>
           </div>
         </td>
-        <td data-label="Rute">
-          <div class="route-cell">
-            ${routeHtml}
-            ${schedule.notes ? `<span class="route-note" title="${escapeHtml(schedule.notes)}">${escapeHtml(schedule.notes)}</span>` : ''}
-          </div>
-        </td>
-        <td data-label="Armada & Kru">
+        <td data-label="Nomor Polisi">
           <div class="fleet-cell">
-            <strong title="${escapeHtml(fleetTitle)}">${escapeHtml(fleetTitle)}</strong>
-            <span title="${escapeHtml(fleetSub)}">${escapeHtml(fleetSub)}</span>
+            <strong title="${escapeHtml(plate)}">${escapeHtml(plate)}</strong>
           </div>
         </td>
-        <td data-label="Kursi Terisi">
-          <div class="seat-cell${isCancelled ? ' muted' : ''}">
-            <div class="seat-numbers"><strong>${passengers}</strong><span>/ ${capacity} kursi</span></div>
-            <div class="seat-track${isFull && !isCancelled ? ' full' : ''}" role="img" aria-label="${passengers} dari ${capacity} kursi terisi"><i style="width:${seatPct}%"></i></div>
+        <td data-label="Nama Sopir">
+          <div class="fleet-cell">
+            <strong title="${escapeHtml(driver)}">${escapeHtml(driver)}</strong>
           </div>
         </td>
-        <td data-label="Potensi Pendapatan" class="align-right">${potentialHtml}</td>
-        <td data-label="Status">
-          <select class="status-select status-${status}" data-action="quick-status" data-id="${escapeHtml(schedule.id)}" aria-label="Ubah status jadwal ${routeLabel}, ${escapeHtml(formatDateShort(schedule.date))}">
-            ${statusOptions}
-          </select>
+        <td data-label="Komisi" class="align-right">
+          <span class="amount income">${formatRupiah(commission)}</span>
         </td>
         <td data-label="Aksi" class="align-right">
           <div class="row-actions">
-            <button type="button" class="row-btn" data-action="edit-schedule" data-id="${escapeHtml(schedule.id)}" title="Edit jadwal" aria-label="Edit jadwal ${routeLabel}">${icon('i-edit')}</button>
-            <button type="button" class="row-btn danger" data-action="delete-schedule" data-id="${escapeHtml(schedule.id)}" title="Hapus jadwal" aria-label="Hapus jadwal ${routeLabel}">${icon('i-trash')}</button>
+            <button type="button" class="row-btn" data-action="edit-schedule" data-id="${escapeHtml(schedule.id)}" title="Edit jadwal" aria-label="Edit jadwal ${escapeHtml(plate)}, ${escapeHtml(driver)}">${icon('i-edit')}</button>
+            <button type="button" class="row-btn danger" data-action="delete-schedule" data-id="${escapeHtml(schedule.id)}" title="Hapus jadwal" aria-label="Hapus jadwal ${escapeHtml(plate)}, ${escapeHtml(driver)}">${icon('i-trash')}</button>
           </div>
         </td>
       </tr>`;
@@ -1277,7 +1410,7 @@
     const list = getFilteredSchedules();
     const total = state.schedules.length;
     const filter = state.filters.schedule;
-    const hasFilter = Boolean(filter.search.trim()) || filter.status !== 'all' || filter.period !== 'all';
+    const hasFilter = Boolean(filter.search.trim()) || filter.period !== 'all';
 
     els.scheduleCount.innerHTML = `Menampilkan <strong>${list.length}</strong> dari <strong>${total}</strong> jadwal`;
 
@@ -1292,10 +1425,10 @@
         : emptyStateHtml(
             'i-calendar',
             'Belum ada jadwal keberangkatan',
-            'Tambahkan jadwal perjalanan pertama untuk mulai mengatur armada dan kru.',
+            'Tambahkan jadwal keberangkatan pertama: tanggal, nomor polisi, nama sopir, dan komisi.',
             `<button type="button" class="btn btn-primary btn-sm" data-action="new-schedule">${icon('i-plus')} Tambah Jadwal</button>`
           );
-      els.scheduleBody.innerHTML = `<tr class="empty-row"><td colspan="7" class="empty-cell">${content}</td></tr>`;
+      els.scheduleBody.innerHTML = `<tr class="empty-row"><td colspan="5" class="empty-cell">${content}</td></tr>`;
       return;
     }
 
@@ -1312,12 +1445,12 @@
     if (!els.datalistsPopulated) populateDatalists();
     syncScheduleFilterInputs();
     renderScheduleStats();
-    renderStatusChips();
+    renderFleetFrequency();
     renderScheduleTable();
   }
 
   function resetScheduleFilters() {
-    state.filters.schedule = { search: '', status: 'all', period: 'all' };
+    state.filters.schedule = { search: '', period: 'all' };
     els.scheduleSearch.value = '';
     els.schedulePeriod.value = 'all';
     renderSchedule();
@@ -1470,17 +1603,27 @@
       button.setAttribute('aria-pressed', String(active));
     });
 
+    const categoryField = els.txFormCategory.closest('.form-group');
     const categories = categoriesForType(safeType);
-    if (preselectedCategory && !categories.includes(preselectedCategory)) categories.push(preselectedCategory);
-    els.txFormCategory.innerHTML = categories
-      .map((category) => `<option value="${escapeHtml(category)}">${escapeHtml(category)}</option>`)
-      .join('');
-    els.txFormCategory.value = preselectedCategory && categories.includes(preselectedCategory)
-      ? preselectedCategory
-      : categories[0];
+    if (safeType === 'income') {
+      if (preselectedCategory && !categories.includes(preselectedCategory)) categories.push(preselectedCategory);
+      els.txFormCategory.innerHTML = categories
+        .map((category) => `<option value="${escapeHtml(category)}">${escapeHtml(category)}</option>`)
+        .join('');
+      els.txFormCategory.value = preselectedCategory && categories.includes(preselectedCategory)
+        ? preselectedCategory
+        : categories[0];
+      els.txFormCategory.required = true;
+      if (categoryField) categoryField.hidden = false;
+    } else {
+      // Pengeluaran tidak memakai kategori.
+      els.txFormCategory.innerHTML = '';
+      els.txFormCategory.required = false;
+      if (categoryField) categoryField.hidden = true;
+    }
   }
 
-  function openTxModal(transaction = null) {
+  function openTxModal(transaction = null, options = {}) {
     state.editingTxId = transaction ? transaction.id : null;
     els.txForm.reset();
     clearFormErrors(els.txForm, els.txFormError);
@@ -1490,11 +1633,13 @@
     els.txModalEyebrow.textContent = transaction ? 'Perbarui Catatan' : 'Buku Kas';
     els.txSubmitBtn.innerHTML = `${icon('i-check')} ${transaction ? 'Simpan Perubahan' : 'Simpan Transaksi'}`;
 
-    setTxFormType(transaction ? transaction.type : 'income', transaction ? transaction.category : undefined);
-    els.txFormDate.value = transaction ? transaction.date : todayISO();
+    const initialType = transaction
+      ? transaction.type
+      : (options.type === 'expense' ? 'expense' : 'income');
+    setTxFormType(initialType, transaction ? transaction.category : undefined);
+    els.txFormDate.value = transaction ? transaction.date : (options.defaultDate || todayISO());
     els.txFormAmount.value = transaction ? formatRupiahInput(String(transaction.amount)) : '';
     els.txFormDesc.value = transaction ? transaction.description : '';
-    els.txFormMethod.value = transaction && PAYMENT_METHODS.includes(transaction.method) ? transaction.method : 'Transfer Bank';
 
     openModal(els.txModal, els.txFormDesc);
   }
@@ -1505,8 +1650,9 @@
     const date = els.txFormDate.value;
     const amount = parseRupiah(els.txFormAmount.value);
     const description = els.txFormDesc.value.trim().replace(/\s+/g, ' ');
-    const category = els.txFormCategory.value || categoriesForType(type)[0];
-    const method = PAYMENT_METHODS.includes(els.txFormMethod.value) ? els.txFormMethod.value : 'Tunai';
+    const category = type === 'income'
+      ? (INCOME_CATEGORIES.includes(els.txFormCategory.value) ? els.txFormCategory.value : INCOME_CATEGORIES[0])
+      : '';
     const errors = {};
 
     if (!isValidISODate(date)) errors.txFormDate = 'Tanggal transaksi wajib diisi.';
@@ -1519,7 +1665,7 @@
       return;
     }
 
-    const payload = { type, date, amount, description, category, method };
+    const payload = { type, date, amount, description, category };
     let title;
     let message;
 
@@ -1532,10 +1678,17 @@
         return;
       }
       Object.assign(existing, payload);
+      if (existing.scheduleId) {
+        const linkedSchedule = state.schedules.find((schedule) => schedule.id === existing.scheduleId);
+        if (linkedSchedule) {
+          linkedSchedule.commission = existing.type === 'income' ? existing.amount : 0;
+          saveSchedules();
+        }
+      }
       title = 'Transaksi diperbarui';
       message = `${description} · ${formatRupiah(amount)}`;
     } else {
-      state.transactions.unshift({ id: uid('trx'), createdAt: Date.now(), ...payload });
+      state.transactions.unshift({ id: uid('trx'), createdAt: Date.now(), ...payload, scheduleId: '' });
       title = 'Transaksi berhasil dicatat';
       message = `${description} · ${formatRupiah(amount)}`;
     }
@@ -1554,12 +1707,22 @@
   function requestDeleteTransaction(id) {
     const transaction = state.transactions.find((tx) => tx.id === id);
     if (!transaction) return;
+    const linkedNote = transaction.scheduleId
+      ? ' Komisi pada jadwal keberangkatan terkait juga akan dikosongkan.'
+      : '';
     askConfirm({
       title: 'Hapus transaksi ini?',
-      text: `"${transaction.description}" sebesar ${formatRupiah(transaction.amount)} akan dihapus permanen dan tidak dapat dikembalikan.`,
+      text: `"${transaction.description}" sebesar ${formatRupiah(transaction.amount)} akan dihapus permanen dan tidak dapat dikembalikan.${linkedNote}`,
       confirmLabel: 'Ya, Hapus',
       onConfirm: () => {
         state.transactions = state.transactions.filter((tx) => tx.id !== id);
+        if (transaction.scheduleId) {
+          const linkedSchedule = state.schedules.find((schedule) => schedule.id === transaction.scheduleId);
+          if (linkedSchedule) {
+            linkedSchedule.commission = 0;
+            saveSchedules();
+          }
+        }
         saveTransactions();
         renderAll();
         showToast('Transaksi dihapus', transaction.description, 'info');
@@ -1568,191 +1731,83 @@
   }
 
   function requestDeleteAllTransactions() {
-    const count = state.transactions.length;
-    if (!count) {
-      showToast('Tidak ada transaksi', 'Belum ada transaksi yang dapat dihapus.', 'info');
+    const txCount = state.transactions.length;
+    const scheduleCount = state.schedules.length;
+    if (!txCount && !scheduleCount) {
+      showToast('Tidak ada data', 'Belum ada transaksi atau jadwal keberangkatan yang dapat dihapus.', 'info');
       return;
     }
     const totals = totalsOf(state.transactions);
     askConfirm({
-      title: 'Hapus semua transaksi?',
-      text: `Seluruh ${count} transaksi (pemasukan ${formatRupiah(totals.income)}, pengeluaran ${formatRupiah(totals.expense)}) akan dihapus permanen dari buku kas. Tindakan ini tidak dapat dikembalikan dan tidak memengaruhi jadwal keberangkatan.`,
+      title: 'Hapus semua transaksi dan jadwal?',
+      text: `Seluruh ${txCount} transaksi (pemasukan ${formatRupiah(totals.income)}, pengeluaran ${formatRupiah(totals.expense)}) serta ${scheduleCount} jadwal keberangkatan akan dihapus permanen. Tindakan ini tidak dapat dikembalikan.`,
       confirmLabel: 'Ya, Hapus Semua',
       onConfirm: () => {
         state.transactions = [];
+        state.schedules = [];
         saveTransactions();
+        saveSchedules();
         state.filters.tx = { search: '', type: 'all', category: 'all', month: currentMonthKey() };
+        state.filters.schedule = { search: '', period: 'all' };
+        els.txSearch.value = '';
+        els.scheduleSearch.value = '';
+        els.schedulePeriod.value = 'all';
         renderAll();
-        showToast('Semua transaksi dihapus', `${count} transaksi telah dihapus permanen dari buku kas.`, 'info');
+        showToast('Semua data dihapus', `${txCount} transaksi dan ${scheduleCount} jadwal keberangkatan telah dihapus permanen.`, 'info');
       }
     });
   }
 
   // ------------------------------------------------------------------------
-  // Quick departure modal (dashboard)
-  // ------------------------------------------------------------------------
-  function openDepartureModal() {
-    els.departureForm.reset();
-    clearFormErrors(els.departureForm, els.departureFormError);
-    els.depDate.value = todayISO();
-    openModal(els.departureModal, els.depDate);
-  }
-
-  function handleDepartureSubmit(event) {
-    event.preventDefault();
-    const date = els.depDate.value;
-    const driver = els.depDriver.value.trim().replace(/\s+/g, ' ');
-    const plate = els.depPlate.value.trim().replace(/\s+/g, ' ').toUpperCase();
-    const commissionRaw = els.depCommission.value.trim();
-    const commission = parseRupiah(commissionRaw);
-    const errors = {};
-
-    if (!isValidISODate(date)) errors.depDate = 'Tanggal keberangkatan wajib diisi.';
-    if (driver.length < 2) errors.depDriver = 'Nama sopir minimal 2 karakter.';
-    if (plate.length < 3) errors.depPlate = 'Nomor polisi wajib diisi.';
-    if (!commissionRaw) errors.depCommission = 'Komisi wajib diisi.';
-    else if (commission > 999999999999) errors.depCommission = 'Komisi melebihi batas yang didukung.';
-
-    if (Object.keys(errors).length) {
-      showFormErrors(els.departureForm, els.departureFormError, errors);
-      return;
-    }
-
-    const preset = FLEET_PRESETS.find((fleet) => fleet.plate.toUpperCase() === plate);
-    const today = todayISO();
-    const schedule = {
-      id: uid('sch'),
-      createdAt: Date.now(),
-      date,
-      time: '08:00',
-      origin: '-',
-      destination: '-',
-      vehicle: preset ? preset.name : '-',
-      plate,
-      driver,
-      capacity: preset ? preset.capacity : 14,
-      passengers: 0,
-      price: 0,
-      commission,
-      status: date < today ? 'selesai' : 'menunggu',
-      notes: ''
-    };
-
-    state.schedules.unshift(schedule);
-    saveSchedules();
-
-    // Tampilkan jadwal yang baru disimpan tanpa filter yang menyembunyikannya.
-    state.filters.schedule = { search: '', status: 'all', period: 'all' };
-    els.scheduleSearch.value = '';
-    els.schedulePeriod.value = 'all';
-
-    closeModal(els.departureModal);
-    renderAll();
-    showToast(
-      'Keberangkatan ditambahkan',
-      `${driver} · ${plate} · ${formatDateShort(date)} · Komisi ${formatRupiah(commission)}`,
-      'success'
-    );
-  }
-
-  // ------------------------------------------------------------------------
   // Schedule modal
   // ------------------------------------------------------------------------
-  function openScheduleModal(schedule = null) {
+  function openScheduleModal(schedule = null, options = {}) {
     state.editingScheduleId = schedule ? schedule.id : null;
     els.scheduleForm.reset();
     clearFormErrors(els.scheduleForm, els.scheduleFormError);
+
+    const defaultDate = isValidISODate(options.defaultDate) ? options.defaultDate : shiftDate(1);
 
     els.schId.value = schedule ? schedule.id : '';
     els.scheduleModalTitle.textContent = schedule ? 'Edit Jadwal Keberangkatan' : 'Tambah Jadwal Keberangkatan';
     els.scheduleModalEyebrow.textContent = schedule ? 'Perbarui Jadwal' : 'Operasional';
     els.scheduleSubmitBtn.innerHTML = `${icon('i-check')} ${schedule ? 'Simpan Perubahan' : 'Simpan Jadwal'}`;
 
-    els.schDate.value = schedule ? schedule.date : shiftDate(1);
-    els.schTime.value = schedule ? schedule.time : '07:30';
-    els.schOrigin.value = schedule ? schedule.origin : '';
-    els.schDestination.value = schedule ? schedule.destination : '';
-    els.schVehicle.value = schedule ? schedule.vehicle : '';
+    els.schDate.value = schedule ? schedule.date : defaultDate;
     els.schPlate.value = schedule ? schedule.plate : '';
     els.schDriver.value = schedule ? schedule.driver : '';
-    els.schCapacity.value = schedule ? schedule.capacity : '14';
-    els.schPassengers.value = schedule ? schedule.passengers : '0';
-    els.schPrice.value = schedule ? formatRupiahInput(String(schedule.price)) : '150.000';
-    els.schStatus.value = schedule ? schedule.status : 'menunggu';
     els.schCommission.value = schedule && schedule.commission ? formatRupiahInput(String(schedule.commission)) : '';
-    els.schNotes.value = schedule ? schedule.notes : '';
 
-    openModal(els.scheduleModal, els.schOrigin);
-  }
-
-  function applyFleetPreset() {
-    const typed = els.schVehicle.value.trim().toLowerCase();
-    if (!typed) return;
-    const preset = FLEET_PRESETS.find((fleet) => fleet.name.toLowerCase() === typed);
-    if (!preset) return;
-
-    els.schPlate.value = preset.plate;
-    els.schCapacity.value = String(preset.capacity);
-    const passengers = Number(els.schPassengers.value);
-    if (Number.isFinite(passengers) && passengers > preset.capacity) {
-      els.schPassengers.value = String(preset.capacity);
-    }
+    openModal(els.scheduleModal, els.schPlate);
   }
 
   function handleScheduleSubmit(event) {
     event.preventDefault();
 
     const date = els.schDate.value;
-    const time = els.schTime.value;
-    const origin = els.schOrigin.value.trim().replace(/\s+/g, ' ');
-    const destination = els.schDestination.value.trim().replace(/\s+/g, ' ');
-    const vehicle = els.schVehicle.value.trim().replace(/\s+/g, ' ');
     const plate = els.schPlate.value.trim().replace(/\s+/g, ' ').toUpperCase();
     const driver = els.schDriver.value.trim().replace(/\s+/g, ' ');
-    const capacity = Number(els.schCapacity.value);
-    const passengers = Number(els.schPassengers.value);
-    const price = parseRupiah(els.schPrice.value);
     const commissionRaw = els.schCommission.value.trim();
     const commission = parseRupiah(commissionRaw);
-    const status = STATUS_META[els.schStatus.value] ? els.schStatus.value : 'menunggu';
-    const notes = els.schNotes.value.trim().replace(/\s+/g, ' ');
     const errors = {};
 
     if (!isValidISODate(date)) errors.schDate = 'Tanggal keberangkatan wajib diisi.';
-    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) errors.schTime = 'Jam keberangkatan wajib diisi.';
-    if (origin.length < 2) errors.schOrigin = 'Titik jemput minimal 2 karakter.';
-    if (destination.length < 2) errors.schDestination = 'Tujuan minimal 2 karakter.';
-    else if (origin && destination && origin.toLowerCase() === destination.toLowerCase()) {
-      errors.schDestination = 'Tujuan harus berbeda dari titik jemput.';
-    }
-    if (vehicle.length < 2) errors.schVehicle = 'Nama armada wajib diisi.';
     if (plate.length < 3) errors.schPlate = 'Nomor polisi wajib diisi.';
-    if (driver.length < 2) errors.schDriver = 'Nama driver atau kru wajib diisi.';
-
-    const validCapacity = Number.isInteger(capacity) && capacity >= 1 && capacity <= 40;
-    if (!validCapacity) errors.schCapacity = 'Kapasitas harus bilangan bulat 1–40 kursi.';
-
-    if (!Number.isInteger(passengers) || passengers < 0) {
-      errors.schPassengers = 'Jumlah penumpang tidak valid.';
-    } else if (validCapacity && passengers > capacity) {
-      errors.schPassengers = `Penumpang (${passengers}) tidak boleh melebihi kapasitas (${capacity} kursi).`;
-    }
-
-    if (!price || price <= 0) errors.schPrice = 'Tarif harus lebih dari Rp 0.';
-    else if (price > 999999999999) errors.schPrice = 'Tarif melebihi batas yang didukung.';
-    if (commissionRaw && commission > 999999999999) errors.schCommission = 'Komisi melebihi batas yang didukung.';
+    if (driver.length < 2) errors.schDriver = 'Nama sopir minimal 2 karakter.';
+    if (!commissionRaw) errors.schCommission = 'Komisi keberangkatan wajib diisi.';
+    else if (commission > 999999999999) errors.schCommission = 'Komisi melebihi batas yang didukung.';
 
     if (Object.keys(errors).length) {
       showFormErrors(els.scheduleForm, els.scheduleFormError, errors);
       return;
     }
 
-    const payload = { date, time, origin, destination, vehicle, plate, driver, capacity, passengers, price, commission, status, notes };
+    const payload = { date, plate, driver, commission };
+    let schedule;
     let title;
-    let message;
 
     if (state.editingScheduleId) {
-      const existing = state.schedules.find((schedule) => schedule.id === state.editingScheduleId);
+      const existing = state.schedules.find((item) => item.id === state.editingScheduleId);
       if (!existing) {
         closeModal(els.scheduleModal);
         showToast('Jadwal tidak ditemukan', 'Data mungkin sudah dihapus sebelumnya.', 'danger');
@@ -1760,38 +1815,45 @@
         return;
       }
       Object.assign(existing, payload);
+      schedule = existing;
       title = 'Jadwal diperbarui';
-      message = `${origin} → ${destination} · ${formatDateShort(date)} pukul ${formatTime(time)} WIB`;
     } else {
-      state.schedules.unshift({ id: uid('sch'), createdAt: Date.now(), ...payload });
+      schedule = { id: uid('sch'), createdAt: Date.now(), ...payload };
+      state.schedules.unshift(schedule);
       title = 'Jadwal berhasil ditambahkan';
-      message = `${origin} → ${destination} · ${formatDateShort(date)} pukul ${formatTime(time)} WIB`;
     }
 
+    // Komisi keberangkatan otomatis masuk sebagai transaksi pemasukan.
+    syncScheduleCommissionTransaction(schedule);
     saveSchedules();
+    saveTransactions();
 
     // Tampilkan jadwal yang baru disimpan tanpa filter yang menyembunyikannya.
-    state.filters.schedule = { search: '', status: 'all', period: 'all' };
+    state.filters.schedule = { search: '', period: 'all' };
     els.scheduleSearch.value = '';
     els.schedulePeriod.value = 'all';
 
     closeModal(els.scheduleModal);
     renderAll();
-    showToast(title, message, 'success');
+    const detail = `${plate} · ${driver} · ${formatDateShort(date)} · Komisi ${formatRupiah(commission)}`;
+    showToast(title, `${detail} · tercatat sebagai pemasukan`, 'success');
   }
 
   function requestDeleteSchedule(id) {
     const schedule = state.schedules.find((item) => item.id === id);
     if (!schedule) return;
+    const commission = Math.max(0, Number(schedule.commission) || 0);
     askConfirm({
       title: 'Hapus jadwal keberangkatan?',
-      text: `Jadwal ${schedule.origin} → ${schedule.destination} pada ${formatDateShort(schedule.date)} pukul ${formatTime(schedule.time)} WIB akan dihapus permanen.`,
+      text: `Jadwal ${schedule.plate} · ${schedule.driver} pada ${formatDateShort(schedule.date)} dengan komisi ${formatRupiah(commission)} akan dihapus permanen. Transaksi pemasukan komisi yang terkait juga akan dihapus.`,
       confirmLabel: 'Ya, Hapus',
       onConfirm: () => {
         state.schedules = state.schedules.filter((item) => item.id !== id);
+        state.transactions = state.transactions.filter((tx) => tx.scheduleId !== id);
         saveSchedules();
+        saveTransactions();
         renderAll();
-        showToast('Jadwal dihapus', `${schedule.origin} → ${schedule.destination} · ${formatDateShort(schedule.date)}`, 'info');
+        showToast('Jadwal dihapus', `${schedule.plate} · ${schedule.driver} · ${formatDateShort(schedule.date)} · Komisi ${formatRupiah(commission)}`, 'info');
       }
     });
   }
@@ -1808,62 +1870,72 @@
   }
 
   // ------------------------------------------------------------------------
-  // Quick status change
-  // ------------------------------------------------------------------------
-  function handleQuickStatus(select) {
-    const schedule = state.schedules.find((item) => item.id === select.dataset.id);
-    if (!schedule) return;
-    const newStatus = STATUS_META[select.value] ? select.value : schedule.status;
-    if (newStatus === schedule.status) return;
-    schedule.status = newStatus;
-    saveSchedules();
-    renderAll();
-    showToast(
-      'Status jadwal diperbarui',
-      `${schedule.origin} → ${schedule.destination} kini ${STATUS_META[newStatus].label.toLowerCase()}.`,
-      'success'
-    );
-  }
-
-  // ------------------------------------------------------------------------
   // CSV export
   // ------------------------------------------------------------------------
+  function csvCell(value) {
+    let text = String(value ?? '');
+    // Cegah teks dibaca sebagai formula oleh aplikasi spreadsheet.
+    if (/^[=+\-@]/.test(text)) text = `'${text}`;
+    return `"${text.replace(/"/g, '""')}"`;
+  }
+
+  function downloadCsv(filename, header, rows, numericColumns = []) {
+    const csv = '\uFEFF' + [header, ...rows]
+      .map((row) => row.map((value, column) => (
+        numericColumns.includes(column) && typeof value === 'number' ? `"${value}"` : csvCell(value)
+      )).join(';'))
+      .join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
   function exportTransactionsCsv() {
     const list = getFilteredTransactions();
     if (!list.length) {
       showToast('Tidak ada data untuk diekspor', 'Ubah filter agar terdapat transaksi yang bisa diunduh.', 'danger');
       return;
     }
-    const csvCell = (value) => {
-      let text = String(value ?? '');
-      // Cegah teks dibaca sebagai formula oleh aplikasi spreadsheet.
-      if (/^[=+\-@]/.test(text)) text = `'${text}`;
-      return `"${text.replace(/"/g, '""')}"`;
-    };
-    const header = ['Tanggal', 'Jenis', 'Keterangan', 'Kategori', 'Metode Pembayaran', 'Nominal (Rp)'];
+    const header = ['Tanggal', 'Jenis', 'Keterangan', 'Kategori', 'Nominal (Rp)'];
     const rows = list.map((tx) => [
       tx.date,
       tx.type === 'income' ? 'Pemasukan' : 'Pengeluaran',
       tx.description,
-      tx.category,
-      tx.method,
+      tx.type === 'income' ? tx.category : '',
       tx.amount
     ]);
-    const csv = '\uFEFF' + [header, ...rows]
-      .map((row) => row.map((value, column) => (column === 5 && typeof value === 'number' ? `"${value}"` : csvCell(value))).join(';'))
-      .join('\r\n');
 
     try {
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `keuangan-labuhanraya-${todayISO()}.csv`;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+      downloadCsv(`keuangan-labuhanraya-${todayISO()}.csv`, header, rows, [4]);
       showToast('Ekspor CSV berhasil', `${list.length} transaksi diunduh sesuai filter yang aktif.`, 'success');
+    } catch (error) {
+      showToast('Ekspor gagal', 'Browser tidak dapat membuat file CSV saat ini.', 'danger');
+    }
+  }
+
+  function exportSchedulesCsv() {
+    const list = getFilteredSchedules();
+    if (!list.length) {
+      showToast('Tidak ada data untuk diekspor', 'Ubah filter agar terdapat jadwal keberangkatan yang bisa diunduh.', 'danger');
+      return;
+    }
+    const header = ['Tanggal Keberangkatan', 'Nomor Polisi', 'Nama Sopir', 'Komisi (Rp)'];
+    const rows = list.map((schedule) => [
+      schedule.date,
+      schedule.plate,
+      schedule.driver,
+      Math.max(0, Number(schedule.commission) || 0)
+    ]);
+
+    try {
+      downloadCsv(`jadwal-keberangkatan-labuhanraya-${todayISO()}.csv`, header, rows, [3]);
+      showToast('Ekspor CSV berhasil', `${list.length} jadwal keberangkatan diunduh sesuai filter yang aktif.`, 'success');
     } catch (error) {
       showToast('Ekspor gagal', 'Browser tidak dapat membuat file CSV saat ini.', 'danger');
     }
@@ -1940,7 +2012,11 @@
     const { action, id } = actionEl.dataset;
     switch (action) {
       case 'new-transaction':
-        openTxModal();
+        // Tombol cepat di kartu "Hari Ini" dapat langsung memilih jenis transaksi.
+        openTxModal(null, {
+          type: actionEl.dataset.txType === 'expense' ? 'expense' : 'income',
+          defaultDate: todayISO()
+        });
         break;
       case 'edit-transaction': {
         const transaction = state.transactions.find((tx) => tx.id === id);
@@ -1954,7 +2030,9 @@
         requestDeleteAllTransactions();
         break;
       case 'new-departure':
-        openDepartureModal();
+        // Tombol "Tambah Keberangkatan" di dashboard memakai form jadwal yang sama
+        // dengan "Tambah Jadwal" agar datanya selalu sinkron.
+        openScheduleModal(null, { defaultDate: todayISO() });
         break;
       case 'new-schedule':
         openScheduleModal();
@@ -2028,25 +2106,25 @@
 
     // Tombol notifikasi -> jadwal akan datang
     els.notifBtn.addEventListener('click', () => {
-      state.filters.schedule = { search: '', status: 'all', period: 'upcoming' };
+      state.filters.schedule = { search: '', period: 'upcoming' };
       els.scheduleSearch.value = '';
       els.schedulePeriod.value = 'upcoming';
       switchView('jadwal');
-      renderStatusChips();
       renderScheduleTable();
       const count = getUpcomingSchedules().length;
-      if (count > 0) showToast('Jadwal mendatang', `${count} jadwal aktif siap berangkat.`, 'info');
+      if (count > 0) showToast('Jadwal mendatang', `${count} jadwal mendatang siap berangkat.`, 'info');
     });
 
-    // Rentang grafik arus kas
-    els.chartMonthButtons.forEach((button) => {
+    // Rentang grafik arus kas (harian: 1 minggu / 1 bulan)
+    els.chartRangeButtons.forEach((button) => {
       button.addEventListener('click', () => {
-        const months = Number(button.dataset.chartMonths);
-        if (![3, 6].includes(months) || months === state.chartMonths) return;
-        state.chartMonths = months;
+        const range = button.dataset.chartRange;
+        if (!CHART_RANGES[range] || range === state.chartRange) return;
+        state.chartRange = range;
         syncChartToggles();
-        els.dashChart.innerHTML = cashflowChartHtml(monthlySeries(months));
-        els.financeChart.innerHTML = cashflowChartHtml(monthlySeries(months));
+        const html = cashflowChartHtml(dailySeries(CHART_RANGES[range].days));
+        els.dashChart.innerHTML = html;
+        els.financeChart.innerHTML = html;
       });
     });
 
@@ -2074,24 +2152,10 @@
     bindLiveErrorClearing(els.txForm, els.txFormError);
     attachMoneyInput(els.txFormAmount);
 
-    // Form tambah keberangkatan cepat (dashboard)
-    els.departureForm.addEventListener('submit', handleDepartureSubmit);
-    bindLiveErrorClearing(els.departureForm, els.departureFormError);
-    attachMoneyInput(els.depCommission);
-    els.depPlate.addEventListener('input', () => {
-      const caret = els.depPlate.selectionStart;
-      els.depPlate.value = els.depPlate.value.toUpperCase();
-      if (typeof caret === 'number') {
-        try { els.depPlate.setSelectionRange(caret, caret); } catch (error) { /* abaikan */ }
-      }
-    });
-
-    // Form jadwal
+    // Form jadwal (dipakai oleh menu Jadwal dan tombol Tambah Keberangkatan di dashboard)
     els.scheduleForm.addEventListener('submit', handleScheduleSubmit);
     bindLiveErrorClearing(els.scheduleForm, els.scheduleFormError);
-    attachMoneyInput(els.schPrice);
     attachMoneyInput(els.schCommission);
-    els.schVehicle.addEventListener('input', applyFleetPreset);
     els.schPlate.addEventListener('input', () => {
       const caret = els.schPlate.selectionStart;
       els.schPlate.value = els.schPlate.value.toUpperCase();
@@ -2146,19 +2210,7 @@
       state.filters.schedule.period = els.schedulePeriod.value;
       renderScheduleTable();
     });
-    els.scheduleStatusChips.addEventListener('click', (event) => {
-      const chip = event.target.closest('[data-status-filter]');
-      if (!chip) return;
-      state.filters.schedule.status = chip.dataset.statusFilter;
-      renderStatusChips();
-      renderScheduleTable();
-      const activeChip = $('.chip.active', els.scheduleStatusChips);
-      if (activeChip) activeChip.focus();
-    });
-    els.scheduleBody.addEventListener('change', (event) => {
-      const select = event.target.closest('[data-action="quick-status"]');
-      if (select) handleQuickStatus(select);
-    });
+    els.exportScheduleCsvBtn.addEventListener('click', exportSchedulesCsv);
 
     // Perubahan hash manual dari browser
     window.addEventListener('hashchange', () => {
@@ -2198,13 +2250,19 @@
       dashCategories: 'dashCategories',
 
       scheduleStats: 'scheduleStats',
-      scheduleStatusChips: 'scheduleStatusChips',
+      fleetFrequencyPeriod: 'fleetFrequencyPeriod',
+      fleetFrequencyList: 'fleetFrequencyList',
       scheduleSearch: 'scheduleSearch',
       schedulePeriod: 'schedulePeriod',
       scheduleBody: 'scheduleBody',
       scheduleCount: 'scheduleCount',
+      exportScheduleCsvBtn: 'exportScheduleCsvBtn',
 
       financeKpis: 'financeKpis',
+      todayPeriod: 'todayPeriod',
+      todaySummary: 'todaySummary',
+      todayList: 'todayList',
+      todayListCount: 'todayListCount',
       financeChart: 'financeChart',
       financeCatPeriod: 'financeCatPeriod',
       financeCategories: 'financeCategories',
@@ -2229,7 +2287,6 @@
       txFormAmount: 'txFormAmount',
       txFormDesc: 'txFormDesc',
       txFormCategory: 'txFormCategory',
-      txFormMethod: 'txFormMethod',
       txSubmitBtn: 'txSubmitBtn',
       txFormError: 'txFormError',
 
@@ -2239,37 +2296,18 @@
       scheduleModalEyebrow: 'scheduleModalEyebrow',
       schId: 'schId',
       schDate: 'schDate',
-      schTime: 'schTime',
-      schOrigin: 'schOrigin',
-      schDestination: 'schDestination',
-      schVehicle: 'schVehicle',
       schPlate: 'schPlate',
       schDriver: 'schDriver',
-      schCapacity: 'schCapacity',
-      schPassengers: 'schPassengers',
-      schPrice: 'schPrice',
-      schStatus: 'schStatus',
       schCommission: 'schCommission',
-      schNotes: 'schNotes',
       scheduleSubmitBtn: 'scheduleSubmitBtn',
       scheduleFormError: 'scheduleFormError',
-
-      departureModal: 'departureModal',
-      departureForm: 'departureForm',
-      depDate: 'depDate',
-      depDriver: 'depDriver',
-      depPlate: 'depPlate',
-      depCommission: 'depCommission',
-      departureFormError: 'departureFormError',
 
       confirmModal: 'confirmModal',
       confirmTitle: 'confirmTitle',
       confirmText: 'confirmText',
       confirmBtn: 'confirmBtn',
 
-      fleetList: 'fleetList',
-      originList: 'originList',
-      destinationList: 'destinationList',
+      plateList: 'plateList',
       driverList: 'driverList',
       toastStack: 'toastStack'
     };
@@ -2281,7 +2319,7 @@
     els.navItems = $$('.nav-item');
     els.views = $$('.view');
     els.modalBackdrops = $$('.modal-backdrop');
-    els.chartMonthButtons = $$('[data-chart-months]');
+    els.chartRangeButtons = $$('[data-chart-range]');
     els.datalistsPopulated = false;
   }
 
