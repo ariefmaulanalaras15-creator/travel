@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Sistem pencatatan keuangan dan jadwal keberangkatan PT Labuhanraya Putra Sejati." />
+  <meta name="theme-color" content="#0A2B25" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>PT Labuhanraya Putra Sejati — Operasional & Keuangan</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="stylesheet" href="assets/fonts.css" />
+  <link rel="stylesheet" href="base.css?v=20261225-3" />
+  <link rel="stylesheet" href="style.css?v=20261225-3" />
+</head>
+<body>
+  <a class="skip-link" href="#mainContent">Lewati ke konten utama</a>
+
+  <!-- Icon sprite -->
+  <svg class="svg-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V5.5A1.5 1.5 0 0 0 17.5 4h-12A2.5 2.5 0 0 0 3 6.5v11A2.5 2.5 0 0 0 5.5 20h13a2.5 2.5 0 0 0 2.5-2.5V9.5A2.5 2.5 0 0 0 18.5 7H5.5"/><path d="M16.5 13.5h3"/><circle cx="16.5" cy="13.5" r=".6" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+    <symbol id="i-arrow-down-left" viewBox="0 0 24 24"><path d="M17 7 7 17M16 17H7V8"/></symbol>
+    <symbol id="i-trend-up" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol>
+    <symbol id="i-trend-down" viewBox="0 0 24 24"><path d="m3 7 6 6 4-4 8 8"/><path d="M15 17h6v-6"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 17H3.5A1.5 1.5 0 0 1 2 15.5V12l2.2-5.3A2 2 0 0 1 6.05 5.5h11.9a2 2 0 0 1 1.85 1.2L22 12v3.5a1.5 1.5 0 0 1-1.5 1.5H19"/><path d="M9 17h6"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M2.5 12h19M6 9h12"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10.3 21a2 2 0 0 0 3.4 0"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-3.5 8-10V5l-8-3-8 3v7c0 6.5 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 3v18l2.5-1.5L10 21l2-1.5L14 21l2.5-1.5L19 21V3l-2.5 1.5L14 3l-2 1.5L10 3 7.5 4.5 5 3Z"/><path d="M9 8h6M9 12h6M9 16h4"/></symbol>
+    <symbol id="i-coins" viewBox="0 0 24 24"><circle cx="8" cy="8" r="5"/><path d="M18.1 10.4a5 5 0 1 1-7.7 6.2"/><path d="M8 6v4M6.7 7.2h2.1a1.1 1.1 0 0 1 0 2.2H7.1a1 1 0 0 0 0 2h2.2"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19h5a3.5 3.5 0 0 0 0-7h-3a3.5 3.5 0 0 1 0-7h5"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5h16l-6.2 7.3V19l-3.6 1.8v-8.5L4 5Z"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></symbol>
+    <symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18M3 18h18"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1.5A4.5 4.5 0 0 1 8.5 15h7a4.5 4.5 0 0 1 4.5 4.5V21"/></symbol>
+    <symbol id="i-fuel" viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M2 21h14M4 10h10"/><path d="M14 8h2.5a2.5 2.5 0 0 1 2.5 2.5V16a1.5 1.5 0 0 0 3 0V9l-3-3"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="19" cy="12" r="1" fill="currentColor"/></symbol>
+  </svg>
+
+  <div class="app-shell">
+    <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar" aria-label="Sidebar navigasi">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <path d="M11 30.5c1.2-7.8 8.5-8.4 13.2-11.9 2.8-2.1 4.4-5.2 4.2-9" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0.5 6.4"/>
+            <path d="M31.5 38c-5.7 0-9.5-4.3-9.5-9.6C22 22.1 31.5 10 31.5 10S41 22.1 41 28.4C41 33.7 37.2 38 31.5 38Z" fill="currentColor"/>
+            <circle cx="31.5" cy="27.6" r="3.4" fill="#F0C36B"/>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <span class="brand-pt">PT</span>
+          <strong>LABUHANRAYA</strong>
+          <span class="brand-sub">PUTRA SEJATI</span>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Navigasi utama">
+        <p class="nav-label">Menu Utama</p>
+        <button type="button" class="nav-item active" data-view="dashboard" aria-current="page">
+          <svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg>
+          <span>Dashboard</span>
+        </button>
+        <button type="button" class="nav-item" data-view="jadwal">
+          <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
+          <span>Jadwal Keberangkatan</span>
+          <span class="nav-count" id="navScheduleCount" hidden>0</span>
+        </button>
+        <button type="button" class="nav-item" data-view="keuangan">
+          <svg class="icon" aria-hidden="true"><use href="#i-wallet"></use></svg>
+          <span>Keuangan</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-card">
+        <div class="sidebar-card-title">
+          <span class="sc-icon"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg></span>
+          <span>Catat cepat</span>
+        </div>
+        <p>Tambahkan transaksi atau jadwal baru dalam hitungan detik.</p>
+        <div class="sidebar-card-actions">
+          <button type="button" class="btn btn-gold btn-sm" data-action="new-transaction">
+            <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg> Transaksi
+          </button>
+          <button type="button" class="btn btn-outline-light btn-sm" data-action="new-schedule">
+            <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg> Jadwal
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="sync-note">
+          <svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>
+          <span>Data tersimpan aman di perangkat ini</span>
+        </div>
+        <p class="sidebar-copy">© <span id="yearNow">2026</span> PT Labuhanraya Putra Sejati</p>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main" id="mainContent">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-btn mobile-menu-btn" id="menuBtn" aria-label="Buka menu navigasi" aria-controls="sidebar" aria-expanded="false">
+            <svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg>
+          </button>
+          <div class="topbar-context">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span>Sistem Operasional Terpadu</span>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="date-chip" aria-label="Tanggal hari ini">
+            <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
+            <span id="todayLabel"></span>
+          </div>
+          <button type="button" class="icon-btn notif-btn" id="notifBtn" aria-label="Lihat jadwal mendatang" title="Jadwal mendatang">
+            <svg class="icon" aria-hidden="true"><use href="#i-bell"></use></svg>
+            <span class="notif-badge" id="notifBadge" hidden>0</span>
+          </button>
+          <div class="profile-chip">
+            <span class="avatar" aria-hidden="true">AD</span>
+            <span class="profile-text">
+              <strong>Admin Operasional</strong>
+              <small>PT Labuhanraya Putra Sejati</small>
+            </span>
+          </div>
+        </div>
+      </header>
+
+      <div class="content">
+        <!-- ============ DASHBOARD ============ -->
+        <section class="view active" id="view-dashboard" aria-labelledby="dashTitle">
+          <div class="page-head">
+            <div class="page-head-text">
+              <p class="eyebrow">Ringkasan Operasional</p>
+              <h1 id="dashTitle"><span id="dashGreeting">Selamat pagi</span>, <em>Admin</em></h1>
+              <p class="page-sub" id="dashSub">Pantau arus kas dan jadwal armada Anda hari ini.</p>
+            </div>
+            <div class="page-actions">
+              <button type="button" class="btn btn-secondary" data-action="new-transaction">
+                <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg> Catat Transaksi
+              </button>
+              <button type="button" class="btn btn-primary" data-action="new-departure">
+                <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg> Tambah Keberangkatan
+              </button>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="dashKpis" aria-live="polite"></div>
+
+          <div class="grid grid-main">
+            <article class="card chart-card">
+              <div class="card-head">
+                <div>
+                  <p class="card-eyebrow">Performa Keuangan</p>
+                  <h2>Arus Kas</h2>
+                </div>
+                <div class="seg-control" role="group" aria-label="Rentang grafik arus kas">
+                  <button type="button" class="seg-btn" data-chart-months="3">3 Bulan</button>
+                  <button type="button" class="seg-btn active" data-chart-months="6">6 Bulan</button>
+                </div>
+              </div>
+              <div id="dashChart" class="chart-host"></div>
+            </article>
+
+            <article class="card upcoming-card">
+              <div class="card-head">
+                <div>
+                  <p class="card-eyebrow">Operasional</p>
+                  <h2>Jadwal Terdekat</h2>
+                </div>
+                <button type="button" class="link-btn" data-goto="jadwal">
+                  Lihat semua <svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+                </button>
+              </div>
+              <div id="dashUpcoming" class="upcoming-list"></div>
+            </article>
+          </div>
+
+          <div class="grid grid-main">
+            <article class="card table-card">
+              <div class="card-head">
+                <div>
+                  <p class="card-eyebrow">Aktivitas Terbaru</p>
+                  <h2>Transaksi Terakhir</h2>
+                </div>
+                <button type="button" class="link-btn" data-goto="keuangan">
+                  Lihat semua <svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+                </button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table compact-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Transaksi</th>
+                      <th scope="col">Kategori</th>
+                      <th scope="col">Tanggal</th>
+                      <th scope="col" class="align-right">Nominal</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashTxBody"></tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="card category-card">
+              <div class="card-head">
+                <div>
+                  <p class="card-eyebrow" id="dashCatPeriod">Bulan Ini</p>
+                  <h2>Pengeluaran</h2>
+                </div>
+                <span class="soft-icon soft-icon-coral" aria-hidden="true">
+                  <svg class="icon"><use href="#i-receipt"></use></svg>
+                </span>
+              </div>
+              <div id="dashCategories" class="category-list"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ============ JADWAL KEBERANGKATAN ============ -->
+        <section class="view" id="view-jadwal" aria-labelledby="jadwalTitle">
+          <div class="page-head">
+            <div class="page-head-text">
+              <p class="eyebrow">Operasional Armada</p>
+              <h1 id="jadwalTitle">Jadwal <em>Keberangkatan</em></h1>
+              <p class="page-sub">Atur jadwal perjalanan, kru, armada, dan keterisian kursi penumpang.</p>
+            </div>
+            <div class="page-actions">
+              <button type="button" class="btn btn-primary" data-action="new-schedule">
+                <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg> Tambah Jadwal
+              </button>
+            </div>
+          </div>
+
+          <div class="mini-stats" id="scheduleStats" aria-live="polite"></div>
+
+          <article class="card table-card schedule-card">
+            <div class="schedule-toolbar">
+              <div class="status-chips" id="scheduleStatusChips" role="group" aria-label="Filter status jadwal"></div>
+              <div class="toolbar-filters">
+                <label class="search-box" for="scheduleSearch">
+                  <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+                  <input type="search" id="scheduleSearch" placeholder="Cari rute, armada, atau driver..." autocomplete="off" />
+                </label>
+                <div class="select-wrap select-wrap-icon">
+                  <svg class="icon" aria-hidden="true"><use href="#i-filter"></use></svg>
+                  <select id="schedulePeriod" aria-label="Filter periode keberangkatan">
+                    <option value="all">Semua Waktu</option>
+                    <option value="today">Hari Ini</option>
+                    <option value="upcoming">Akan Datang</option>
+                    <option value="week">7 Hari ke Depan</option>
+                    <option value="month">Bulan Ini</option>
+                    <option value="past">Sudah Lewat</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table schedule-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Keberangkatan</th>
+                    <th scope="col">Rute</th>
+                    <th scope="col">Armada &amp; Kru</th>
+                    <th scope="col">Kursi Terisi</th>
+                    <th scope="col" class="align-right">Potensi Pendapatan</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="align-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="scheduleBody"></tbody>
+              </table>
+            </div>
+            <div class="table-foot">
+              <span id="scheduleCount" class="foot-count"></span>
+              <span class="foot-note">
+                <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+                Ubah status langsung dari kolom Status.
+              </span>
+            </div>
+          </article>
+        </section>
+
+        <!-- ============ KEUANGAN ============ -->
+        <section class="view" id="view-keuangan" aria-labelledby="keuanganTitle">
+          <div class="page-head">
+            <div class="page-head-text">
+              <p class="eyebrow">Administrasi Keuangan</p>
+              <h1 id="keuanganTitle">Catatan <em>Keuangan</em></h1>
+              <p class="page-sub">Pantau pemasukan, pengeluaran, dan laba usaha dalam satu buku kas.</p>
+            </div>
+            <div class="page-actions">
+              <button type="button" class="btn btn-secondary" id="exportCsvBtn">
+                <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg> Ekspor CSV
+              </button>
+              <button type="button" class="btn btn-primary" data-action="new-transaction">
+                <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg> Catat Transaksi
+              </button>
+            </div>
+          </div>
+
+          <div class="kpi-grid kpi-grid-finance" id="financeKpis" aria-live="polite"></div>
+
+          <div class="grid grid-main">
+            <article class="card chart-card">
+              <div class="card-head">
+                <div>
+                  <p class="card-eyebrow">Tren Keuangan</p>
+                  <h2>Arus Kas</h2>
+                </div>
+                <div class="seg-control" role="group" aria-label="Rentang grafik arus kas">
+                  <button type="button" class="seg-btn" data-chart-months="3">3 Bulan</button>
+                  <button type="button" class="seg-btn active" data-chart-months="6">6 Bulan</button>
+                </div>
+              </div>
+              <div id="financeChart" class="chart-host"></div>
+            </article>
+
+            <article class="card category-card">
+              <div class="card-head">
+                <div>
+                  <p class="card-eyebrow" id="financeCatPeriod">Bulan Ini</p>
+                  <h2>Komposisi Pengeluaran</h2>
+                </div>
+                <span class="soft-icon soft-icon-coral" aria-hidden="true">
+                  <svg class="icon"><use href="#i-receipt"></use></svg>
+                </span>
+              </div>
+              <div id="financeCategories" class="category-list"></div>
+            </article>
+          </div>
+
+          <article class="card table-card finance-table-card">
+            <div class="card-head">
+              <div>
+                <p class="card-eyebrow">Buku Kas</p>
+                <h2>Riwayat Transaksi</h2>
+              </div>
+              <div class="card-head-actions">
+                <button type="button" class="link-btn" id="txResetBtn">
+                  <svg class="icon" aria-hidden="true"><use href="#i-reset"></use></svg> Reset filter
+                </button>
+                <button type="button" class="btn btn-danger-soft btn-sm" id="txClearAllBtn" data-action="clear-all-transactions" title="Hapus semua transaksi" aria-label="Hapus semua transaksi">
+                  <svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg> Hapus Semua
+                </button>
+              </div>
+            </div>
+            <div class="filter-bar" aria-label="Filter transaksi">
+              <label class="search-box filter-search" for="txSearch">
+                <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+                <input type="search" id="txSearch" placeholder="Cari keterangan transaksi..." autocomplete="off" />
+              </label>
+              <div class="select-wrap">
+                <select id="txType" aria-label="Filter jenis transaksi">
+                  <option value="all">Semua Jenis</option>
+                  <option value="income">Pemasukan</option>
+                  <option value="expense">Pengeluaran</option>
+                </select>
+              </div>
+              <div class="select-wrap">
+                <select id="txCategory" aria-label="Filter kategori transaksi">
+                  <option value="all">Semua Kategori</option>
+                </select>
+              </div>
+              <div class="select-wrap select-wrap-month">
+                <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
+                <select id="txMonth" aria-label="Filter bulan transaksi"></select>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table finance-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Tanggal</th>
+                    <th scope="col">Transaksi</th>
+                    <th scope="col">Kategori</th>
+                    <th scope="col">Metode</th>
+                    <th scope="col">Jenis</th>
+                    <th scope="col" class="align-right">Nominal</th>
+                    <th scope="col" class="align-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="txBody"></tbody>
+              </table>
+            </div>
+            <div class="table-foot">
+              <span id="txCount" class="foot-count"></span>
+              <span id="txFilteredTotal" class="foot-total"></span>
+            </div>
+          </article>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- ============ MODAL TRANSAKSI ============ -->
+  <div class="modal-backdrop" id="txModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="txModalTitle">
+      <div class="modal-head">
+        <div>
+          <p class="card-eyebrow" id="txModalEyebrow">Buku Kas</p>
+          <h3 id="txModalTitle">Catat Transaksi</h3>
+        </div>
+        <button type="button" class="icon-btn modal-close" data-close-modal aria-label="Tutup formulir transaksi">
+          <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
+      </div>
+      <form id="txForm" novalidate>
+        <input type="hidden" id="txFormId" />
+        <input type="hidden" id="txFormType" value="income" />
+        <div class="form-group">
+          <span class="form-label" id="txTypeLabel">Jenis Transaksi</span>
+          <div class="type-toggle" role="group" aria-labelledby="txTypeLabel">
+            <button type="button" class="type-option income active" data-tx-type="income" aria-pressed="true">
+              <span class="type-icon"><svg class="icon" aria-hidden="true"><use href="#i-arrow-down-left"></use></svg></span>
+              <span><strong>Pemasukan</strong><small>Uang masuk ke kas</small></span>
+            </button>
+            <button type="button" class="type-option expense" data-tx-type="expense" aria-pressed="false">
+              <span class="type-icon"><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></span>
+              <span><strong>Pengeluaran</strong><small>Biaya operasional</small></span>
+            </button>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="txFormDate">Tanggal <span class="req">*</span></label>
+            <input type="date" id="txFormDate" required />
+            <p class="field-error" id="txFormDateError" hidden></p>
+          </div>
+          <div class="form-group">
+            <label for="txFormAmount">Nominal <span class="req">*</span></label>
+            <div class="money-input">
+              <span>Rp</span>
+              <input type="text" id="txFormAmount" inputmode="numeric" placeholder="0" autocomplete="off" required />
+            </div>
+            <p class="field-error" id="txFormAmountError" hidden></p>
+          </div>
+          <div class="form-group form-span-2">
+            <label for="txFormDesc">Keterangan <span class="req">*</span></label>
+            <input type="text" id="txFormDesc" maxlength="90" placeholder="Contoh: Tiket penumpang rute Labuhan Raya – Medan" autocomplete="off" required />
+            <p class="field-error" id="txFormDescError" hidden></p>
+          </div>
+          <div class="form-group">
+            <label for="txFormCategory">Kategori <span class="req">*</span></label>
+            <div class="select-wrap">
+              <select id="txFormCategory" required></select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="txFormMethod">Metode Pembayaran <span class="req">*</span></label>
+            <div class="select-wrap">
+              <select id="txFormMethod" required>
+                <option value="Transfer Bank">Transfer Bank</option>
+                <option value="Tunai">Tunai</option>
+                <option value="QRIS">QRIS</option>
+                <option value="E-Wallet">E-Wallet</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="form-error" id="txFormError" role="alert" hidden></div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" data-close-modal>Batal</button>
+          <button type="submit" class="btn btn-primary" id="txSubmitBtn">
+            <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Simpan Transaksi
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ MODAL JADWAL ============ -->
+  <div class="modal-backdrop" id="scheduleModal" hidden>
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="scheduleModalTitle">
+      <div class="modal-head">
+        <div>
+          <p class="card-eyebrow" id="scheduleModalEyebrow">Operasional</p>
+          <h3 id="scheduleModalTitle">Tambah Jadwal Keberangkatan</h3>
+        </div>
+        <button type="button" class="icon-btn modal-close" data-close-modal aria-label="Tutup formulir jadwal">
+          <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
+      </div>
+      <form id="scheduleForm" novalidate>
+        <input type="hidden" id="schId" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="schDate">Tanggal Berangkat <span class="req">*</span></label>
+            <input type="date" id="schDate" required />
+            <p class="field-error" id="schDateError" hidden></p>
+          </div>
+          <div class="form-group">
+            <label for="schTime">Jam Berangkat <span class="req">*</span></label>
+            <input type="time" id="schTime" required />
+            <p class="field-error" id="schTimeError" hidden></p>
+          </div>
+          <div class="form-group">
+            <label for="schOrigin">Kota / Titik Jemput <span class="req">*</span></label>
+            <input type="text" id="schOrigin" list="originList" maxlength="40" placeholder="Contoh: Labuhan Raya" autocomplete="off" required />
+            <p class="field-error" id="schOriginError" hidden></p>
+          </div>
+          <div class="form-group">
+            <label for="schDestination">Tujuan <span class="req">*</span></label>
+            <input type="text" id="schDestination" list="destinationList" maxlength="40" placeholder="Contoh: Medan" autocomplete="off" required />
+            <p class="field-error" id="schDestinationError" hidden></p>
+          </div>
+          <div class="form-group">
+            <label for="schVehicle">Armada <span class="req">*</span></label>
+            <input type="text" id="schVehicle" list="fleetList" maxlength="50" placeholder="Pilih atau tulis nama armada" autocomplete="off" required />
+            <p class="field-error" id="schVehicleError" hidden></p>
+          </div>
+          <div class="form-group">
+            <label for="schPlate">Nomor Polisi <span class="req">*</span></label>
+            <input type="text" id="schPlate" maxlength="14" placeholder="Contoh: B 7123 KJU" autocomplete="off" required />
+            <p class="field-error" id="schPlateError" hidden></p>
+          </div>
+          <div class="form-group">
+            <label for="schDriver">Driver / Kru <span class="req">*</span></label>
+            <input type="text" id="schDriver" list="driverList" maxlength="50" placeholder="Nama driver" autocomplete="off" required />
+            <p class="field-error" id="schDriverError" hidden></p>
+          </div>
+          <div class="form-group">
+            <label for="schCapacity">Kapasitas Kursi <span class="req">*</span></label>
+            <input type="number" id="schCapacity" min="1" max="40" step="1" inputmode="numeric" required />
+            <p class="field-error" id="schCapacityError" hidden></p>
+          </div>
+          <div class="form-group">
+            <label for="schPassengers">Penumpang Terdaftar <span class="req">*</span></label>
+            <input type="number" id="schPassengers" min="0" max="40" step="1" inputmode="numeric" required />
+            <p class="field-error" id="schPassengersError" hidden></p>
+          </div>
+          <div class="form-group">
+            <label for="schPrice">Tarif per Penumpang <span class="req">*</span></label>
+            <div class="money-input">
+              <span>Rp</span>
+              <input type="text" id="schPrice" inputmode="numeric" placeholder="0" autocomplete="off" required />
+            </div>
+            <p class="field-error" id="schPriceError" hidden></p>
+          </div>
+          <div class="form-group">
+            <label for="schStatus">Status <span class="req">*</span></label>
+            <div class="select-wrap">
+              <select id="schStatus" required>
+                <option value="menunggu">Menunggu</option>
+                <option value="berangkat">Berangkat</option>
+                <option value="selesai">Selesai</option>
+                <option value="batal">Dibatalkan</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="schCommission">Komisi <span class="optional">(opsional)</span></label>
+            <div class="money-input">
+              <span>Rp</span>
+              <input type="text" id="schCommission" inputmode="numeric" placeholder="0" autocomplete="off" />
+            </div>
+            <p class="field-error" id="schCommissionError" hidden></p>
+          </div>
+          <div class="form-group form-span-2">
+            <label for="schNotes">Catatan <span class="optional">(opsional)</span></label>
+            <input type="text" id="schNotes" maxlength="120" placeholder="Contoh: Titik jemput di depan kantor pos, rute via tol" autocomplete="off" />
+          </div>
+        </div>
+        <p class="form-hint">
+          <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+          Potensi pendapatan dihitung otomatis dari penumpang terdaftar × tarif. Pendapatan aktual dicatat di menu Keuangan.
+        </p>
+        <div class="form-error" id="scheduleFormError" role="alert" hidden></div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" data-close-modal>Batal</button>
+          <button type="submit" class="btn btn-primary" id="scheduleSubmitBtn">
+            <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Simpan Jadwal
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ MODAL TAMBAH KEBERANGKATAN (DASHBOARD) ============ -->
+  <div class="modal-backdrop" id="departureModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="departureModalTitle">
+      <div class="modal-head">
+        <div>
+          <p class="card-eyebrow">Operasional</p>
+          <h3 id="departureModalTitle">Tambah Keberangkatan</h3>
+        </div>
+        <button type="button" class="icon-btn modal-close" data-close-modal aria-label="Tutup formulir keberangkatan">
+          <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
+      </div>
+      <form id="departureForm" novalidate>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="depDate">Tanggal <span class="req">*</span></label>
+            <input type="date" id="depDate" required />
+            <p class="field-error" id="depDateError" hidden></p>
+          </div>
+          <div class="form-group">
+            <label for="depDriver">Nama Sopir <span class="req">*</span></label>
+            <input type="text" id="depDriver" list="driverList" maxlength="50" placeholder="Contoh: Sutrisno" autocomplete="off" required />
+            <p class="field-error" id="depDriverError" hidden></p>
+          </div>
+          <div class="form-group">
+            <label for="depPlate">Nomor Polisi <span class="req">*</span></label>
+            <input type="text" id="depPlate" maxlength="14" placeholder="Contoh: B 7123 KJU" autocomplete="off" required />
+            <p class="field-error" id="depPlateError" hidden></p>
+          </div>
+          <div class="form-group">
+            <label for="depCommission">Komisi <span class="req">*</span></label>
+            <div class="money-input">
+              <span>Rp</span>
+              <input type="text" id="depCommission" inputmode="numeric" placeholder="0" autocomplete="off" required />
+            </div>
+            <p class="field-error" id="depCommissionError" hidden></p>
+          </div>
+        </div>
+        <p class="form-hint">
+          <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+          Keberangkatan tersimpan di daftar Jadwal Keberangkatan. Rute, jam, armada, dan tarif dapat dilengkapi nanti lewat menu Jadwal.
+        </p>
+        <div class="form-error" id="departureFormError" role="alert" hidden></div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" data-close-modal>Batal</button>
+          <button type="submit" class="btn btn-primary" id="departureSubmitBtn">
+            <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Simpan Keberangkatan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ MODAL KONFIRMASI ============ -->
+  <div class="modal-backdrop" id="confirmModal" hidden>
+    <div class="modal modal-sm modal-confirm" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+      <div class="confirm-icon" id="confirmIcon" aria-hidden="true">
+        <svg class="icon"><use href="#i-trash"></use></svg>
+      </div>
+      <h3 id="confirmTitle">Hapus data?</h3>
+      <p id="confirmText">Data yang dihapus tidak dapat dikembalikan.</p>
+      <div class="modal-foot modal-foot-center">
+        <button type="button" class="btn btn-secondary" data-close-modal>Batal</button>
+        <button type="button" class="btn btn-danger" id="confirmBtn">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <datalist id="fleetList"></datalist>
+  <datalist id="originList"></datalist>
+  <datalist id="destinationList"></datalist>
+  <datalist id="driverList"></datalist>
+
+  <div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="false"></div>
+
+  <script src="script.js?v=20261225-3"></script>
+</body>
+</html>
